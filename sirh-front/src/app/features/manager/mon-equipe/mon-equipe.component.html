@@ -1,0 +1,73 @@
+<div class="page-band">
+  <div>
+    <h1>Mon équipe</h1>
+    <p>{{ equipe.length }} membre(s) dans votre département</p>
+  </div>
+  <button mat-raised-button class="btn-gpec" (click)="analyserGpec()" [disabled]="loadingGpec">
+    <mat-spinner diameter="18" *ngIf="loadingGpec"></mat-spinner>
+    <mat-icon *ngIf="!loadingGpec">psychology</mat-icon>
+    <span *ngIf="!loadingGpec">Analyser les compétences</span>
+  </button>
+</div>
+
+<div class="loading-center" *ngIf="loading">
+  <mat-spinner diameter="40"></mat-spinner>
+</div>
+
+<div class="equipe-grid" *ngIf="!loading">
+
+  <div class="membre-card" *ngFor="let emp of equipe">
+
+    <div class="membre-header">
+      <div class="avatar">{{ emp.prenom[0] }}{{ emp.nom[0] }}</div>
+      <div class="membre-info">
+        <span class="membre-nom">{{ emp.prenom }} {{ emp.nom }}</span>
+        <span class="membre-matricule">{{ emp.matricule }}</span>
+        <span class="membre-email">{{ emp.email }}</span>
+      </div>
+    </div>
+
+    <div class="membre-poste" *ngIf="emp.posteIntitule">
+      <mat-icon>work</mat-icon>
+      <span>{{ emp.posteIntitule }}</span>
+    </div>
+
+    <div class="membre-grade" *ngIf="emp.gradeLibelle">
+      <mat-icon>military_tech</mat-icon>
+      <span>{{ emp.gradeLibelle }}
+        <span class="echelon" *ngIf="emp.gradeEchelon"> — Échelon {{ emp.gradeEchelon }}</span>
+      </span>
+    </div>
+
+    <div class="membre-competences" *ngIf="emp.competences?.length">
+      <span class="comp-chip" *ngFor="let c of emp.competences">{{ c }}</span>
+    </div>
+
+    <!-- Résultat GPEC si disponible -->
+    <div class="gpec-result" *ngIf="gpecVisible">
+      <ng-container *ngFor="let g of gpecResultats">
+        <ng-container *ngIf="g.employeId === emp.id">
+          <div class="gpec-score" [style.color]="scoreColor(g.scoreCompatibilite)">
+            <mat-icon>insights</mat-icon>
+            {{ g.scoreCompatibilite | number:'1.0-0' }}% compatibilité poste
+          </div>
+          <div class="manquantes" *ngIf="g.competencesManquantes.length > 0">
+            <span class="manq-label">Manquantes :</span>
+            <span class="comp-chip comp-chip--missing" *ngFor="let m of g.competencesManquantes">{{ m }}</span>
+          </div>
+          <div class="all-ok" *ngIf="g.competencesManquantes.length === 0">
+            <mat-icon>verified</mat-icon> Profil complet
+          </div>
+        </ng-container>
+      </ng-container>
+    </div>
+
+  </div>
+
+  <div class="empty-state" *ngIf="equipe.length === 0">
+    <mat-icon>group_off</mat-icon>
+    <p>Aucun membre dans votre équipe.</p>
+    <span>Vérifiez que vous êtes bien affecté à un département.</span>
+  </div>
+
+</div>

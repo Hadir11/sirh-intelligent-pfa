@@ -1,0 +1,242 @@
+<div *ngIf="loading" class="loading"><mat-spinner diameter="36"></mat-spinner></div>
+
+<ng-container *ngIf="!loading && offre">
+
+  <div class="page-band">
+    <div class="page-band__title">
+      <button mat-icon-button routerLink="/offres" class="band-back"><mat-icon>arrow_back</mat-icon></button>
+      <div>
+        <h1>{{ offre.titre }}</h1>
+        <p>{{ offre.posteIntitule }} · Publiée le {{ offre.datePublication | date:'dd/MM/yyyy' }}</p>
+      </div>
+    </div>
+    <span class="statut-badge" [class.statut-badge--ouverte]="offre.statut === 'OUVERTE'"
+          [class.statut-badge--cloturee]="offre.statut === 'CLOTUREE'">
+      {{ offre.statut === 'OUVERTE' ? 'Ouverte' : 'Clôturée' }}
+    </span>
+  </div>
+
+  <div class="desc-card" *ngIf="offre.description">
+    <p>{{ offre.description }}</p>
+  </div>
+
+  <div class="section-title-bar">
+    <h2>Candidatures ({{ candidatures.length }})</h2>
+    <span class="hint">Triées par score NLP décroissant</span>
+  </div>
+
+  <div class="table-wrap">
+    <table mat-table [dataSource]="candidatures" *ngIf="candidatures.length > 0">
+
+      <ng-container matColumnDef="candidat">
+  <th mat-header-cell *matHeaderCellDef>Candidat</th>
+  <td mat-cell *matCellDef="let c">
+    <div class="candidat-cell">
+      <span class="candidat-nom candidat-nom--clickable" (click)="ouvrirDetail(c)">
+        {{ c.candidatNomComplet }}
+      </span>
+      <span class="candidat-email">{{ c.candidatEmail }}</span>
+
+      <!-- Badge "Via Matching IA" (visible uniquement si [MATCHING_IA] est présent) -->
+      <span class="matching-ia-badge" *ngIf="c.commentaireIA?.includes('[MATCHING_IA]')">
+        <mat-icon>auto_awesome</mat-icon> Via Matching IA
+      </span>
+    </div>
+  </td>
+</ng-container>
+      <ng-container matColumnDef="cv">
+        <th mat-header-cell *matHeaderCellDef>CV</th>
+        <td mat-cell *matCellDef="let c">
+          <button mat-icon-button
+                  *ngIf="c.candidatCvDisponible"
+                  (click)="ouvrirCV(c)"
+                  style="color: var(--c-blue-600)"
+                  matTooltip="Ouvrir le CV PDF dans un nouvel onglet">
+            <mat-icon>picture_as_pdf</mat-icon>
+          </button>
+          <span *ngIf="!c.candidatCvDisponible" style="color:var(--c-gray-500); font-size:0.8rem">—</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="statut">
+        <th mat-header-cell *matHeaderCellDef>Statut</th>
+        <td mat-cell *matCellDef="let c">
+          <span class="statut-cand" [ngClass]="'statut-cand--' + c.statut.toLowerCase()">
+            {{ c.statut === 'EN_ATTENTE' ? 'En attente' : c.statut === 'VALIDEE' ? 'Validée' : 'Rejetée' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="score">
+        <th mat-header-cell *matHeaderCellDef>Score NLP</th>
+        <td mat-cell *matCellDef="let c">
+          <span class="score-badge" *ngIf="c.scoreMatchingNLP != null">{{ c.scoreMatchingNLP | number:'1.0-1' }}%</span>
+          <span class="hint" *ngIf="c.scoreMatchingNLP == null">—</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="surqualifie">
+        <th mat-header-cell *matHeaderCellDef>Surqualifié</th>
+        <td mat-cell *matCellDef="let c">
+          <mat-icon *ngIf="c.surqualifie" matTooltip="Profil surqualifié" style="color:#F2790F">warning</mat-icon>
+          <span *ngIf="!c.surqualifie">—</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="entretiens">
+        <th mat-header-cell *matHeaderCellDef>Entretiens</th>
+        <td mat-cell *matCellDef="let c">
+          <span class="count-badge">{{ c.nombreEntretiens }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let c">
+          
+          <button mat-icon-button
+        matTooltip="Planifier entretien"
+        (click)="planifierEntretien(c)"
+        *ngIf="c.statut !== 'REJETEE'">
+  <mat-icon>event</mat-icon>
+</button>
+          
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+    </table>
+
+    <div class="empty-state" *ngIf="candidatures.length === 0">
+      <mat-icon>group_off</mat-icon>
+      <p>Aucune candidature pour cette offre.</p>
+    </div>
+  </div>
+<!-- ── SECTION CLASSEMENT ─────────────────────────── -->
+<div class="classement-section">
+
+  <div class="section-title-bar">
+    <div>
+      <h2>Classement final</h2>
+      <span class="hint" *ngIf="!peutSelectionner">
+        En attente de clôture de tous les entretiens.
+      </span>
+      <span class="hint" *ngIf="peutSelectionner && !classementVisible">
+        Tous les entretiens sont terminés — vous pouvez calculer le classement.
+      </span>
+    </div>
+    <div class="classement-actions">
+      <button mat-stroked-button (click)="verifierClassement()"
+              style="margin-right: 0.5rem; color: var(--c-gray-500)">
+        <mat-icon>refresh</mat-icon>
+        Vérifier l'état
+      </button>
+      <button mat-raised-button (click)="voirClassement()"
+              *ngIf="peutSelectionner"
+              [disabled]="loadingClassement"
+              style="background: var(--c-blue-600); color: #fff; margin-right: 0.5rem">
+        <mat-icon>leaderboard</mat-icon>
+        {{ classementVisible ? 'Recalculer' : 'Voir le classement' }}
+      </button>
+      <button mat-raised-button (click)="lancerSelection()"
+              *ngIf="classementVisible && !selectionLancee"
+              style="background: var(--c-orange-500); color: #fff">
+        <mat-icon>send</mat-icon>
+        Lancer la sélection
+      </button>
+      <span *ngIf="selectionLancee" class="selection-lancee-badge">
+        <mat-icon>check_circle</mat-icon> Sélection en cours
+      </span>
+      <div class="selection-resume" *ngIf="selectionLancee">
+  <span class="resume-item resume-item--selected">
+    <mat-icon>check_circle</mat-icon>
+    {{ nbSelectionnes }} candidat(s) en attente de confirmation
+  </span>
+
+  <span class="resume-item resume-item--rejected">
+    <mat-icon>cancel</mat-icon>
+    {{ nbRejetes }} candidat(s) informé(s) du refus
+  </span>
+</div>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loadingClassement"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <div class="table-wrap" *ngIf="classementVisible && !loadingClassement">
+    <table mat-table [dataSource]="classement">
+
+      <ng-container matColumnDef="rang">
+        <th mat-header-cell *matHeaderCellDef>#</th>
+        <td mat-cell *matCellDef="let c">
+          <span class="rang-badge" [class.rang-badge--principal]="c.dansListePrincipale">
+            {{ c.rang }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="candidat">
+        <th mat-header-cell *matHeaderCellDef>Candidat</th>
+        <td mat-cell *matCellDef="let c">
+          <div class="candidat-cell">
+            <span class="candidat-nom candidat-nom--clickable" (click)="ouvrirDetail(c)">
+              {{ c.candidatNomComplet }}
+            </span>
+            <span class="candidat-email">{{ c.candidatEmail }}</span>
+            <span class="matching-ia-badge" *ngIf="c.viaMatchingIA">
+              <mat-icon>auto_awesome</mat-icon> Via Matching IA
+            </span>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="scoreNLP">
+        <th mat-header-cell *matHeaderCellDef>Score NLP (30%)</th>
+        <td mat-cell *matCellDef="let c">{{ c.scoreNLP | number:'1.1-1' }} / 100</td>
+      </ng-container>
+
+      <ng-container matColumnDef="scoreEntretiens">
+        <th mat-header-cell *matHeaderCellDef>Moy. Entretiens (70%)</th>
+        <td mat-cell *matCellDef="let c">{{ c.scoreMoyenEntretiens | number:'1.2-2' }} / 20</td>
+      </ng-container>
+
+      <ng-container matColumnDef="scoreFinal">
+        <th mat-header-cell *matHeaderCellDef>Score final</th>
+        <td mat-cell *matCellDef="let c">
+          <span class="score-final">{{ c.scoreFinal | number:'1.1-1' }} / 100</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="statut">
+        <th mat-header-cell *matHeaderCellDef>Statut</th>
+        <td mat-cell *matCellDef="let c">
+          <span *ngIf="c.dansListePrincipale && !c.selectionne" class="statut-badge-sel statut-badge-sel--liste">
+            Liste principale
+          </span>
+          <span *ngIf="!c.dansListePrincipale && !c.selectionne" class="statut-badge-sel statut-badge-sel--reserve">
+            Liste de réserve
+          </span>
+          <span *ngIf="c.selectionne && c.reponse === 'EN_ATTENTE'" class="statut-badge-sel statut-badge-sel--attente">
+            <mat-icon style="font-size:14px;width:14px;height:14px">schedule</mat-icon> En attente de réponse
+          </span>
+          <span *ngIf="c.reponse === 'ACCEPTE'" class="statut-badge-sel statut-badge-sel--accepte">
+            <mat-icon style="font-size:14px;width:14px;height:14px">check_circle</mat-icon> Accepté
+          </span>
+          <span *ngIf="c.reponse === 'REFUSE'" class="statut-badge-sel statut-badge-sel--refuse">
+            <mat-icon style="font-size:14px;width:14px;height:14px">cancel</mat-icon> Refusé
+          </span>
+          <span *ngIf="c.reponse === 'EXPIRE'" class="statut-badge-sel statut-badge-sel--expire">
+            <mat-icon style="font-size:14px;width:14px;height:14px">timer_off</mat-icon> Délai expiré
+          </span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="['rang','candidat','scoreNLP','scoreEntretiens','scoreFinal','statut']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['rang','candidat','scoreNLP','scoreEntretiens','scoreFinal','statut'];"
+          [class.row-principal]="row.dansListePrincipale"></tr>
+    </table>
+  </div>
+
+</div>
+</ng-container>

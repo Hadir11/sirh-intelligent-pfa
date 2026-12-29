@@ -1,0 +1,66 @@
+<div class="grade-form-page">
+
+  <div class="page-band">
+    <div class="page-band__title">
+      <button mat-icon-button routerLink="/grades" aria-label="Retour" class="band-back">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1>{{ isEdit ? 'Modifier le grade' : 'Nouveau grade' }}</h1>
+        <p>{{ isEdit ? 'Mettez à jour les informations du grade' : 'Créez un nouveau grade' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+
+    <div class="loading" *ngIf="loading">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading">
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Libellé</mat-label>
+        <input matInput formControlName="libelle" placeholder="Ingénieur d'État">
+        <mat-error *ngIf="form.get('libelle')?.hasError('required')">Le libellé est obligatoire</mat-error>
+        <mat-error *ngIf="form.get('libelle')?.hasError('minlength')">Minimum 2 caractères</mat-error>
+      </mat-form-field>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Échelon</mat-label>
+          <input matInput type="number" formControlName="echelon">
+          <mat-error *ngIf="form.get('echelon')?.hasError('required')">L'échelon est obligatoire</mat-error>
+          <mat-error *ngIf="form.get('echelon')?.hasError('min')">Doit être positif</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Indice</mat-label>
+          <input matInput type="number" formControlName="indice">
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Valeur du point</mat-label>
+          <input matInput type="number" formControlName="valeurPoint">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Salaire de base</mat-label>
+          <input matInput type="number" formControlName="salaireBase">
+        </mat-form-field>
+      </div>
+
+      <div class="actions">
+        <a mat-button routerLink="/grades">Annuler</a>
+        <button mat-raised-button type="submit" class="submit-btn" [disabled]="saving">
+          <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+          <span *ngIf="!saving">{{ isEdit ? 'Enregistrer' : 'Créer' }}</span>
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

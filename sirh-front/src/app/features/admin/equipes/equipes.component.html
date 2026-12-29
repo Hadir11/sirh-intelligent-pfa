@@ -1,0 +1,135 @@
+<div class="page-band">
+  <div>
+    <h1>Équipes</h1>
+    <p>{{ equipes.length }} équipe(s) au total</p>
+  </div>
+  <button mat-raised-button class="page-band__action" (click)="formVisible = !formVisible">
+    <mat-icon>{{ formVisible ? 'close' : 'add' }}</mat-icon>
+    {{ formVisible ? 'Annuler' : 'Nouvelle équipe' }}
+  </button>
+</div>
+
+<!-- Formulaire création -->
+<div class="create-form-card" *ngIf="formVisible">
+  <h3>Nouvelle équipe</h3>
+  <form [formGroup]="form" (ngSubmit)="creerEquipe()">
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Nom de l'équipe</mat-label>
+        <input matInput formControlName="nom" placeholder="Équipe Frontend">
+        <mat-error>Le nom est obligatoire</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Département</mat-label>
+        <mat-select formControlName="departementId">
+          <mat-option *ngFor="let d of departements" [value]="d.id">{{ d.nom }}</mat-option>
+        </mat-select>
+        <mat-error>Obligatoire</mat-error>
+      </mat-form-field>
+    </div>
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Manager (rôle MANAGER requis)</mat-label>
+        <mat-select formControlName="managerId">
+          <mat-option [value]="null">— Aucun pour l'instant —</mat-option>
+          <mat-option *ngFor="let m of managers" [value]="m.id">{{ m.prenom }} {{ m.nom }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Description (optionnel)</mat-label>
+        <input matInput formControlName="description">
+      </mat-form-field>
+    </div>
+    <div class="form-actions">
+      <button mat-raised-button type="submit" class="btn-submit" [disabled]="saving">
+        <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+        <span *ngIf="!saving">Créer l'équipe</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="loading-center" *ngIf="loading"><mat-spinner diameter="40"></mat-spinner></div>
+
+<!-- Groupement par département -->
+<ng-container *ngIf="!loading">
+  <ng-container *ngFor="let dept of departements">
+    <div class="dept-section" *ngIf="getEquipesByDept(dept.id).length > 0">
+
+      <div class="dept-title">
+        <mat-icon>apartment</mat-icon>
+        <span>{{ dept.nom }}</span>
+        <span class="dept-count">{{ getEquipesByDept(dept.id).length }} équipe(s)</span>
+      </div>
+
+      <div class="equipes-grid">
+        <div class="equipe-card" *ngFor="let equipe of getEquipesByDept(dept.id)">
+
+          <div class="equipe-card__header">
+            <div>
+              <h3>{{ equipe.nom }}</h3>
+              <span class="manager-tag" *ngIf="equipe.managerNomComplet">
+                <mat-icon>manage_accounts</mat-icon>
+                {{ equipe.managerNomComplet }}
+              </span>
+              <span class="no-manager" *ngIf="!equipe.managerNomComplet">
+                Aucun manager assigné
+              </span>
+            </div>
+            <div class="card-actions">
+              <span class="count-badge">{{ equipe.nombreMembres }} membre(s)</span>
+              <button mat-icon-button (click)="supprimerEquipe(equipe)"
+                      matTooltip="Supprimer l'équipe" style="color:#C0392B">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="membres-list">
+            <div class="membre-chip" *ngFor="let emp of getMembresByEquipe(equipe.id)">
+              <span class="membre-avatar">{{ emp.prenom[0] }}</span>
+              <span>{{ emp.prenom }} {{ emp.nom }}</span>
+              <button mat-icon-button (click)="retirer(emp.id, equipe.id)" class="btn-retirer">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            <div class="empty-membres" *ngIf="getMembresByEquipe(equipe.id).length === 0">
+              Aucun membre pour l'instant.
+            </div>
+          </div>
+
+          <div class="affecter-zone">
+            <button mat-stroked-button class="btn-affecter"
+                    (click)="affectationVisible = affectationVisible === equipe.id ? null : equipe.id">
+              <mat-icon>person_add</mat-icon>
+              Affecter un employé
+            </button>
+
+            <div class="affecter-select" *ngIf="affectationVisible === equipe.id">
+              <mat-form-field appearance="outline" style="width:100%">
+                <mat-label>Employé du département sans équipe</mat-label>
+                <mat-select [(ngModel)]="employeAAffecter">
+                 <mat-option *ngFor="let e of getEmployesSansEquipeDuDept(equipe.departementId, equipe.managerId)" [value]="e.id">
+                    {{ e.prenom }} {{ e.nom }} — {{ e.posteIntitule || 'Sans poste' }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              <button mat-raised-button class="btn-confirmer"
+                      [disabled]="!employeAAffecter"
+                      (click)="affecter(equipe.id)">
+                Confirmer
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <div class="empty-state" *ngIf="equipes.length === 0">
+    <mat-icon>group_off</mat-icon>
+    <p>Aucune équipe créée.</p>
+    <span>Cliquez sur "Nouvelle équipe" pour commencer.</span>
+  </div>
+</ng-container>

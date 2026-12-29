@@ -1,0 +1,122 @@
+<div class="page-band">
+  <div>
+    <h1>Ma fiche</h1>
+    <p>Vos informations personnelles et professionnelles</p>
+  </div>
+</div>
+
+<div class="loading-center" *ngIf="loading">
+  <mat-spinner diameter="40"></mat-spinner>
+</div>
+
+<ng-container *ngIf="!loading && employe">
+
+  <div class="fiche-grid">
+
+    <!-- Carte identité -->
+    <div class="card card--full">
+      <div class="card-header">
+        <mat-icon>person</mat-icon>
+        <h2>Identité</h2>
+      </div>
+      <div class="avatar-row">
+        <div class="avatar">{{ employe.prenom[0] }}{{ employe.nom[0] }}</div>
+        <div class="identity-info">
+          <span class="fullname">{{ employe.prenom }} {{ employe.nom }}</span>
+          <span class="matricule">{{ employe.matricule }}</span>
+          <span class="email">{{ employe.email }}</span>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Téléphone</span>
+          <span class="info-value">{{ employe.telephone || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Adresse</span>
+          <span class="info-value">{{ employe.adresse || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Date de naissance</span>
+          <span class="info-value">{{ employe.dateNaissance | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Situation familiale</span>
+          <span class="info-value">{{ employe.situationFamiliale || '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Affectation -->
+    <div class="card">
+      <div class="card-header">
+        <mat-icon>work</mat-icon>
+        <h2>Affectation</h2>
+      </div>
+      <div class="affectation-list">
+        <div class="affectation-item">
+          <mat-icon>apartment</mat-icon>
+          <div>
+            <span class="aff-label">Département</span>
+            <span class="aff-value">{{ employe.departementNom || '—' }}</span>
+          </div>
+        </div>
+        <div class="affectation-item">
+          <mat-icon>group</mat-icon>
+          <div>
+            <span class="aff-label">Équipe</span>
+            <span class="aff-value" *ngIf="employe.equipeNom">
+              {{ employe.equipeNom }}
+              <span class="echelon-badge" *ngIf="employe.role === 'MANAGER'">
+                Manager
+              </span>
+            </span>
+            <span class="aff-value" *ngIf="!employe.equipeNom">—</span>
+          </div>
+        </div>
+        <div class="affectation-item">
+          <mat-icon>military_tech</mat-icon>
+          <div>
+            <span class="aff-label">Grade</span>
+            <span class="aff-value">
+              {{ employe.gradeLibelle || '—' }}
+              <span class="echelon-badge" *ngIf="employe.gradeEchelon">
+                Échelon {{ employe.gradeEchelon }}
+              </span>
+            </span>
+          </div>
+        </div>
+        <div class="affectation-item">
+          <mat-icon>calendar_today</mat-icon>
+          <div>
+            <span class="aff-label">Date d'embauche</span>
+            <span class="aff-value">{{ employe.dateEmbauche | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compétences -->
+    <div class="card">
+      <div class="card-header">
+        <mat-icon>extension</mat-icon>
+        <h2>Mes compétences</h2>
+        <span class="count-badge">{{ employe.competences.length || 0 }}</span>
+      </div>
+      <div class="competences-wrap" *ngIf="employe.competences && employe.competences.length > 0">
+        <span class="comp-chip" *ngFor="let c of employe.competences">{{ c }}</span>
+      </div>
+      <div class="empty-mini" *ngIf="!employe.competences || employe.competences.length === 0">
+        <mat-icon>extension_off</mat-icon>
+        <p>Aucune compétence enregistrée.</p>
+      </div>
+    </div>
+
+  </div>
+
+</ng-container>
+
+<div class="empty-state" *ngIf="!loading && !employe">
+  <mat-icon>person_off</mat-icon>
+  <p>Aucun profil employé associé à votre compte.</p>
+</div>

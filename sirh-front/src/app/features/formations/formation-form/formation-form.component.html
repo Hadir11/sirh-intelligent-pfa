@@ -1,0 +1,59 @@
+<div class="formation-form-page">
+<div class="page-band">
+  <div class="page-band__title">
+    <button mat-icon-button routerLink="/formations" class="band-back"><mat-icon>arrow_back</mat-icon></button>
+    <div>
+      <h1>{{ isEdit ? 'Modifier la formation' : 'Nouvelle formation' }}</h1>
+      <p>{{ isEdit ? 'Mettez à jour cette formation' : 'Ajoutez une formation au catalogue' }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="form-card">
+  <div class="loading" *ngIf="loading"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading">
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Titre de la formation</mat-label>
+      <input matInput formControlName="titre" placeholder="Formation Kubernetes avancé">
+      <mat-error>Le titre est obligatoire</mat-error>
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Durée (heures)</mat-label>
+        <input matInput type="number" min="1" formControlName="dureeHeures">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Niveau</mat-label>
+        <mat-select formControlName="niveau">
+          <mat-option value="Débutant">Débutant</mat-option>
+          <mat-option value="Intermédiaire">Intermédiaire</mat-option>
+          <mat-option value="Avancé">Avancé</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Lieu</mat-label>
+      <input matInput formControlName="lieu" placeholder="En ligne, ArabSoft Sfax...">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Compétences ciblées</mat-label>
+      <mat-select formControlName="competenceIds" multiple>
+        <mat-option *ngFor="let c of competences" [value]="c.id">{{ c.libelle }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <div class="actions">
+      <a mat-button routerLink="/formations">Annuler</a>
+      <button mat-raised-button type="submit" class="submit-btn" [disabled]="saving">
+        <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+        <span *ngIf="!saving">{{ isEdit ? 'Enregistrer' : 'Créer' }}</span>
+      </button>
+    </div>
+
+  </form>
+</div></div>

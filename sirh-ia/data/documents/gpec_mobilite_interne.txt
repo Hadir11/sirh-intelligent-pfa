@@ -1,0 +1,18 @@
+# GESTION PRÉVISIONNELLE DES EMPLOIS ET MOBILITÉ INTERNE — ARABSOFT
+
+## 1. Principes de la mobilité interne chez ArabSoft
+- ArabSoft privilégie systématiquement la promotion et la mobilité interne pour pourvoir ses postes vacants ou accompagner le lancement de nouveaux projets.
+- Toute nouvelle offre d'emploi est publiée en priorité sur l'espace interne du SIRH pendant une durée minimale de 10 jours ouvrés avant d'être ouverte aux candidatures externes.
+- Tout employé ayant au moins 12 mois d'ancienneté dans son poste actuel est éligible pour postuler à une mobilité interne, qu'elle soit verticale (promotion) ou transversale (changement de filière technique ou métier).
+
+## 2. Détection automatisée des talents cachés
+- Le module d'intelligence artificielle GPEC du SIRH analyse en continu les profils des employés afin d'identifier les compétences détenues mais inexploitées dans leur poste actuel.
+- Lorsqu'une adéquation forte est identifiée avec un autre poste de l'organisation, le système signale l'employé comme « talent caché ».
+- Le responsable RH peut alors déclencher l'envoi d'une notification confidentielle à l'employé lui proposant d'étudier cette opportunité de mobilité interne.
+
+## 3. Procédure et accompagnement
+- En cas d'intérêt mutuel pour la mobilité :
+  * Un entretien d'orientation est planifié avec le responsable RH et le futur manager d'accueil.
+  * Un plan de montée en compétences (formation passerelle) est défini pour combler les éventuelles compétences manquantes du nouveau poste.
+  * Une période d'adaptation de 2 mois est observée, avec maintien du grade antérieur et réajustement salarial si le nouveau poste est de grade supérieur.
+  * La mise à jour du poste, de l'équipe et des responsabilités est enregistrée directement dans le SIRH.

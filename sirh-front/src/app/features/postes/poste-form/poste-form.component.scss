@@ -1,0 +1,43 @@
+:host { display: block; }
+
+.form-card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid var(--c-gray-200);
+  padding: 2rem 2.5rem;
+  max-width: 640px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  @media (max-width: 600px) { grid-template-columns: 1fr; }
+}
+
+.full-width { width: 100%; }
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--c-gray-200);
+}
+
+.submit-btn {
+  background: var(--c-orange-500) !important;
+  color: #fff !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.band-back {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.loading { display: flex; justify-content: center; padding: 3rem; }

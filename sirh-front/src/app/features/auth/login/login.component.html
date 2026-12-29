@@ -1,0 +1,83 @@
+<div class="login-page">
+
+  <svg class="network-motif" viewBox="0 0 400 420" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <line x1="80" y1="120" x2="200" y2="60" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+    <line x1="200" y1="60" x2="320" y2="110" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+    <line x1="80" y1="120" x2="140" y2="230" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+    <line x1="200" y1="60" x2="200" y2="200" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+    <line x1="320" y1="110" x2="280" y2="240" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+    <line x1="140" y1="230" x2="200" y2="200" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+    <line x1="200" y1="200" x2="280" y2="240" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+    <line x1="140" y1="230" x2="200" y2="330" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+    <line x1="280" y1="240" x2="200" y2="330" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+    <circle cx="80" cy="120" r="7" fill="#fff" opacity="0.85"/>
+    <circle cx="200" cy="60" r="7" fill="#fff" opacity="0.85"/>
+    <circle cx="320" cy="110" r="7" fill="#fff" opacity="0.85"/>
+    <circle cx="140" cy="230" r="7" fill="#fff" opacity="0.85"/>
+    <circle cx="280" cy="240" r="7" fill="#fff" opacity="0.85"/>
+    <circle cx="200" cy="330" r="9" fill="#F2790F"/>
+    <circle cx="200" cy="200" r="10" fill="#F2790F"/>
+  </svg>
+
+  <div class="brand-corner">
+    <div class="brand-mark"><span class="brand-mark__bracket">[</span><span class="brand-mark__letter">S</span><span class="brand-mark__bracket">]</span></div>
+    <div class="brand-name">SIRH Intelligent</div>
+    <div class="brand-credit">ArabSoft</div>
+  </div>
+
+  <div class="login-card">
+
+    <div class="form-header">
+      <span class="eyebrow">Espace sécurisé</span>
+      <h1>Connexion</h1>
+      <p>Entrez vos identifiants pour accéder à votre espace.</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Adresse email</mat-label>
+        <input matInput formControlName="email" type="email" placeholder="exemple&#64;sirh.com" autocomplete="email">
+        <mat-icon matSuffix>mail_outline</mat-icon>
+        <mat-error *ngIf="loginForm.get('email')?.hasError('required')">L'email est requis</mat-error>
+        <mat-error *ngIf="loginForm.get('email')?.hasError('email')">Format d'email invalide</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Mot de passe</mat-label>
+        <input matInput formControlName="motDePasse" [type]="hidePassword ? 'password' : 'text'" autocomplete="current-password">
+        <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword"
+                [attr.aria-label]="hidePassword ? 'Afficher le mot de passe' : 'Masquer le mot de passe'">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="loginForm.get('motDePasse')?.hasError('required')">Le mot de passe est requis</mat-error>
+        <mat-error *ngIf="loginForm.get('motDePasse')?.hasError('minlength')">Minimum 6 caractères</mat-error>
+      </mat-form-field>
+
+      <div class="error-message" *ngIf="errorMessage">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <button type="submit" class="submit-btn full-width" [disabled]="loginForm.invalid || loading">
+        <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+        <span *ngIf="!loading">Se connecter</span>
+      </button>
+
+    </form>
+
+    <div class="voir-offres">
+      <a routerLink="/accueil">
+        <mat-icon>work</mat-icon>
+        Voir nos offres d'emploi
+      </a>
+    </div>
+
+    <div class="login-footer">
+      <span class="login-footer__label">Comptes de test</span>
+      <code>admin&#64;sirh.com / admin123</code>
+    </div>
+
+  </div>
+
+</div>

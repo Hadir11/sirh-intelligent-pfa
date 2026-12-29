@@ -1,0 +1,28 @@
+# RÈGLEMENT INTÉRIEUR ET ORGANISATION DU TRAVAIL — ARABSOFT
+
+## 1. Horaires de travail et assiduité
+- Les horaires standards de travail chez ArabSoft sont fixés du lundi au vendredi de 08h30 à 17h30, avec une pause déjeuner d'une heure comprise entre 12h30 et 13h30.
+- Pendant la période estivale (régime de séance unique, généralement de juillet à août), les horaires sont aménagés de 08h00 à 14h30 du lundi au vendredi.
+- Tout retard ou absence imprévue doit être signalé au manager direct et au service des ressources humaines dans un délai maximal de 2 heures suivant le début de la journée de travail.
+
+## 2. Politique de travail hybride et télétravail
+- ArabSoft autorise un régime de travail hybride comprenant jusqu'à 2 jours de télétravail par semaine pour les postes éligibles (ingénieurs développement, consultants, fonctions support).
+- Le télétravail nécessite l'accord formel du manager d'équipe et la validation du responsable RH.
+- Les jours fixes de présence sur site obligatoire sont fixés par chaque chef de département afin de garantir la cohésion d'équipe.
+- Les employés en télétravail doivent rester joignables sur les outils collaboratifs professionnels (Microsoft Teams, email professionnel) pendant les heures de travail.
+
+## 3. Période d'essai et intégration
+- La période d'essai pour les ingénieurs et cadres est de 3 mois, renouvelable une seule fois pour une durée équivalente.
+- Pour les techniciens et employés administratifs, la période d'essai est de 1 mois renouvelable.
+- Durant cette période, un entretien de suivi d'intégration est réalisé à mi-parcours par le responsable RH et le manager.
+
+## 4. Préavis de démission et fin de contrat
+- En cas de démission, le préavis obligatoire est de :
+  * 2 mois pour les ingénieurs, chefs de projet et cadres.
+  * 1 mois pour les employés et techniciens.
+- Toute dispense totale ou partielle de préavis doit faire l'objet d'un accord écrit entre l'employé et la direction d'ArabSoft.
+- Lors du départ, l'employé doit restituer l'ensemble du matériel confié (PC portable, badge d'accès, documentation) avant la remise du reçu pour solde de tout compte et du certificat de travail.
+
+## 5. Sécurité, confidentialité et déontologie
+- L'ensemble des codes sources, architectures, données clients et projets développés au sein d'ArabSoft sont soumis au secret professionnel le plus strict.
+- L'utilisation de périphériques de stockage externes non approuvés par le service informatique est formellement interdite.

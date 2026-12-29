@@ -1,0 +1,48 @@
+<div class="competence-form-page">
+
+  <div class="page-band">
+    <div class="page-band__title">
+      <button mat-icon-button routerLink="/competences" aria-label="Retour" class="band-back">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1>{{ isEdit ? 'Modifier la compétence' : 'Nouvelle compétence' }}</h1>
+        <p>{{ isEdit ? 'Mettez à jour cette compétence' : 'Ajoutez une compétence au référentiel' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+
+    <div class="loading" *ngIf="loading">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading">
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Libellé</mat-label>
+        <input matInput formControlName="libelle" placeholder="Java">
+        <mat-error *ngIf="form.get('libelle')?.hasError('required')">Le libellé est obligatoire</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="type">
+          <mat-option *ngFor="let t of types" [value]="t.value">{{ t.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="actions">
+        <a mat-button routerLink="/competences">Annuler</a>
+        <button mat-raised-button type="submit" class="submit-btn" [disabled]="saving">
+          <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+          <span *ngIf="!saving">{{ isEdit ? 'Enregistrer' : 'Créer' }}</span>
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

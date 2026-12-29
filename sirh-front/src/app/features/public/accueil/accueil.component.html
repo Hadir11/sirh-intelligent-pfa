@@ -1,0 +1,89 @@
+<div class="accueil-page">
+
+  <!-- HEADER PUBLIC -->
+  <header class="public-header">
+    <div class="header-brand">
+      <span class="brand-mark"><span class="bracket">[</span>S<span class="bracket">]</span></span>
+      <span class="brand-name">SIRH Intelligent</span>
+      <span class="brand-by">ArabSoft</span>
+    </div>
+    <a mat-raised-button routerLink="/login" class="btn-connexion">
+      <mat-icon>login</mat-icon>
+      Espace collaborateurs
+    </a>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-eyebrow">Rejoignez notre équipe</span>
+      <h1>Les opportunités qui<br>vous correspondent</h1>
+      <p>Découvrez nos offres d'emploi et postulez en quelques minutes.<br>Notre équipe RH examinera votre candidature avec attention.</p>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-value">{{ offres.length }}</span>
+          <span class="stat-label">Offre(s) active(s)</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-value">4</span>
+          <span class="stat-label">Jours de délai moyen</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-value">100%</span>
+          <span class="stat-label">Processus transparent</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OFFRES -->
+  <section class="offres-section">
+    <h2>Offres d'emploi ouvertes</h2>
+
+    <div class="loading" *ngIf="loading">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <div class="offres-grid" *ngIf="!loading">
+
+      <div class="offre-card" *ngFor="let offre of offres">
+        <div class="offre-card__header">
+          <div class="offre-icon"><mat-icon>work</mat-icon></div>
+          <span class="offre-badge">Ouverte</span>
+        </div>
+        <h3 class="offre-title">{{ offre.titre }}</h3>
+        <p class="offre-poste" *ngIf="offre.posteIntitule">
+          <mat-icon>badge</mat-icon> {{ offre.posteIntitule }}
+        </p>
+        <p class="offre-desc" *ngIf="offre.description">
+          {{ offre.description | slice:0:120 }}{{ offre.description && offre.description.length > 120 ? '...' : '' }}
+        </p>
+        <div class="offre-card__footer">
+          <span class="offre-date">
+            <mat-icon>calendar_today</mat-icon>
+            Publiée le {{ offre.datePublication | date:'dd/MM/yyyy' }}
+          </span>
+          <button mat-raised-button class="btn-postuler" (click)="postuler(offre)">
+            Postuler
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-offres" *ngIf="offres.length === 0">
+        <mat-icon>work_off</mat-icon>
+        <p>Aucune offre disponible pour le moment.</p>
+        <span>Revenez prochainement ou contactez-nous directement.</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="public-footer">
+    <p>© 2026 ArabSoft — Système SIRH Intelligent</p>
+  </footer>
+
+</div>

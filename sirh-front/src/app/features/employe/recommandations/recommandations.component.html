@@ -1,0 +1,55 @@
+<div class="page-band">
+  <div>
+    <h1>Mes recommandations IA</h1>
+    <p>Suggestions personnalisées basées sur votre profil de compétences</p>
+  </div>
+</div>
+
+<div class="loading-center" *ngIf="loading"><mat-spinner diameter="40"></mat-spinner></div>
+
+<ng-container *ngIf="!loading && data">
+
+  <div class="row-2">
+
+    <div class="card">
+      <div class="card-header">
+        <mat-icon>work</mat-icon>
+        <h2>Postes qui vous correspondent</h2>
+      </div>
+      <div class="postes-list" *ngIf="data.postesRecommandes?.length > 0">
+        <div class="poste-item" *ngFor="let p of data.postesRecommandes">
+          <span class="poste-nom">{{ p.posteIntitule }}</span>
+          <span class="score-pill" [style.color]="scoreColor(p.score)" [style.background]="scoreColor(p.score) + '18'">
+            {{ p.score | number:'1.0-0' }}%
+          </span>
+        </div>
+      </div>
+      <div class="empty-mini" *ngIf="!data.postesRecommandes?.length">
+        Aucun poste alternatif ne dépasse le seuil de compatibilité pour le moment.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <mat-icon>school</mat-icon>
+        <h2>Formations recommandées</h2>
+        <a routerLink="/formations" class="voir-plus">Catalogue →</a>
+      </div>
+      <p class="commentaire" *ngIf="data.commentaireGpec">{{ data.commentaireGpec }}</p>
+      <div class="formations-list" *ngIf="data.formationsRecommandees?.length > 0">
+        <div class="formation-item" *ngFor="let f of data.formationsRecommandees">
+          <mat-icon>menu_book</mat-icon>
+          <div>
+            <span class="formation-titre">{{ f.titre }}</span>
+            <span class="formation-duree" *ngIf="f.dureeHeures">{{ f.dureeHeures }}h — {{ f.niveau }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="empty-mini" *ngIf="!data.formationsRecommandees?.length">
+        Aucune formation ciblée disponible pour vos écarts actuels.
+      </div>
+    </div>
+
+  </div>
+
+</ng-container>

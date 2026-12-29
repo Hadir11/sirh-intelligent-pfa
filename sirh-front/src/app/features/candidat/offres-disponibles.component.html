@@ -1,0 +1,61 @@
+<div class="page-band">
+  <div>
+    <h1>Offres disponibles</h1>
+    <p>Découvrez les postes ouverts chez ArabSoft et postulez en quelques clics</p>
+  </div>
+  <a mat-stroked-button routerLink="/mes-candidatures" class="band-link">
+    <mat-icon>assignment_turned_in</mat-icon> Mes candidatures
+  </a>
+</div>
+
+<mat-form-field appearance="outline" class="search-field">
+  <mat-label>Rechercher une offre, un poste, un mot-clé...</mat-label>
+  <input matInput [(ngModel)]="recherche" placeholder="Ex : Développeur, Java...">
+  <mat-icon matSuffix>search</mat-icon>
+</mat-form-field>
+
+<div class="loading-center" *ngIf="loading">
+  <mat-spinner diameter="40"></mat-spinner>
+</div>
+
+<div class="empty-state" *ngIf="!loading && offresFiltrees.length === 0">
+  <mat-icon>work_off</mat-icon>
+  <h2>Aucune offre trouvée</h2>
+  <p>{{ recherche ? 'Aucune offre ne correspond à votre recherche.' : 'Aucune offre n\'est ouverte aux candidatures pour le moment.' }}</p>
+</div>
+
+<div class="offres-list" *ngIf="!loading">
+  <div class="offre-card" *ngFor="let o of offresFiltrees">
+    <div class="offre-header">
+      <div class="offre-title-block">
+        <div class="offre-title-row">
+          <h2>{{ o.titre }}</h2>
+          <span class="badge-postule" *ngIf="dejaPostule(o.id)">
+            <mat-icon>check_circle</mat-icon> Candidature envoyée
+          </span>
+        </div>
+        <div class="offre-meta">
+          <span *ngIf="o.posteIntitule"><mat-icon>badge</mat-icon> {{ o.posteIntitule }}</span>
+          <span><mat-icon>calendar_today</mat-icon> Publiée le {{ o.datePublication | date:'dd/MM/yyyy' }}</span>
+          <span *ngIf="o.dateExpiration"><mat-icon>event</mat-icon> Clôture le {{ o.dateExpiration | date:'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="offre-desc" *ngIf="offreDetailOuverte !== o.id">{{ o.description || 'Consulter les détails de l\'offre.' }}</p>
+    <p class="offre-desc full" *ngIf="offreDetailOuverte === o.id">{{ o.description || 'Aucune description détaillée.' }}</p>
+
+    <div class="offre-actions">
+      <button mat-stroked-button type="button" (click)="toggleDetail(o.id)">
+        <mat-icon>{{ offreDetailOuverte === o.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+        {{ offreDetailOuverte === o.id ? 'Masquer le détail' : 'Voir le détail' }}
+      </button>
+      <a *ngIf="!dejaPostule(o.id)" mat-raised-button color="primary" class="btn-postuler" [routerLink]="['/postuler', o.id]">
+        <mat-icon>send</mat-icon> Postuler
+      </a>
+      <a *ngIf="dejaPostule(o.id)" mat-stroked-button routerLink="/mes-candidatures" class="btn-suivi">
+        <mat-icon>visibility</mat-icon> Suivre ma candidature
+      </a>
+    </div>
+  </div>
+</div>

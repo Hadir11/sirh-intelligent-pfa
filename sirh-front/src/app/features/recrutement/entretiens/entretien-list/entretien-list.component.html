@@ -1,0 +1,107 @@
+<div class="page-band">
+  <div>
+    <h1>Entretiens</h1>
+    <p>{{ entretiensAffiches.length }} entretien(s)</p>
+  </div>
+  <div class="filtre-tabs">
+    <button [class.actif]="filtreStatut === 'PLANIFIE'" (click)="filtreStatut = 'PLANIFIE'">
+      <mat-icon>schedule</mat-icon> Planifiés
+    </button>
+    <button [class.actif]="filtreStatut === 'TERMINE'" (click)="filtreStatut = 'TERMINE'">
+      <mat-icon>check_circle</mat-icon> Terminés
+    </button>
+    <button [class.actif]="filtreStatut === 'TOUS'" (click)="filtreStatut = 'TOUS'">
+      Tous
+    </button>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <div class="loading" *ngIf="loading"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <table mat-table [dataSource]="entretiensAffiches" *ngIf="!loading">
+
+    <ng-container matColumnDef="candidat">
+      <th mat-header-cell *matHeaderCellDef>Candidat</th>
+      <td mat-cell *matCellDef="let e">
+        <span class="nom">{{ e.candidatNomComplet || '—' }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="offre">
+      <th mat-header-cell *matHeaderCellDef>Offre</th>
+      <td mat-cell *matCellDef="let e">{{ e.offreTitre || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="type">
+      <th mat-header-cell *matHeaderCellDef>Type</th>
+      <td mat-cell *matCellDef="let e">
+        <span class="type-badge" [class.type-badge--rh]="e.type === 'RH'"
+              [class.type-badge--tech]="e.type === 'TECHNIQUE'">
+          {{ e.type === 'RH' ? 'RH' : 'Technique' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="dateHeure">
+      <th mat-header-cell *matHeaderCellDef>Date & Heure</th>
+      <td mat-cell *matCellDef="let e">
+        <div class="date-cell">
+          <span>{{ e.dateHeure | date:'dd/MM/yyyy' }}</span>
+          <span class="heure">{{ e.dateHeure | date:'HH:mm' }}</span>
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="lieu">
+      <th mat-header-cell *matHeaderCellDef>Lieu</th>
+      <td mat-cell *matCellDef="let e">{{ e.lieu || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="statut">
+      <th mat-header-cell *matHeaderCellDef>Statut</th>
+      <td mat-cell *matCellDef="let e">
+        <span class="statut-badge"
+              [class.statut-badge--planifie]="e.statut === 'PLANIFIE'"
+              [class.statut-badge--termine]="e.statut === 'TERMINE'">
+          {{ e.statut === 'PLANIFIE' ? 'Planifié' : 'Terminé' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="note">
+      <th mat-header-cell *matHeaderCellDef>Note</th>
+      <td mat-cell *matCellDef="let e">
+        <span class="note-badge" *ngIf="e.noteGlobale != null">
+          {{ e.noteGlobale | number:'1.1-1' }} / 20
+        </span>
+        <span class="hint" *ngIf="e.noteGlobale == null">—</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let e">
+        <button mat-raised-button class="btn-terminer"
+                *ngIf="e.statut === 'PLANIFIE'"
+                (click)="marquerTermine(e)"
+                matTooltip="Clôturer et noter cet entretien">
+          <mat-icon>assignment_turned_in</mat-icon>
+          Clôturer
+        </button>
+        <span class="termine-label" *ngIf="e.statut === 'TERMINE'">
+          <mat-icon>check_circle</mat-icon> Clôturé
+        </span>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns;"
+        [class.row-termine]="row.statut === 'TERMINE'"></tr>
+  </table>
+
+  <div class="empty-state" *ngIf="!loading && entretiensAffiches.length === 0">
+    <mat-icon>event_busy</mat-icon>
+    <p>Aucun entretien {{ filtreStatut === 'PLANIFIE' ? 'planifié' : filtreStatut === 'TERMINE' ? 'terminé' : '' }}.</p>
+  </div>
+</div>

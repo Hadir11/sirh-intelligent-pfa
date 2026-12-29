@@ -1,0 +1,151 @@
+<div class="postuler-page">
+
+  <header class="public-header">
+    <div class="header-brand">
+      <span class="brand-mark"><span class="bracket">[</span>S<span class="bracket">]</span></span>
+      <span class="brand-name">SIRH Intelligent</span>
+      <span class="brand-by">ArabSoft</span>
+    </div>
+    <a [routerLink]="estCandidatConnecte ? '/offres-disponibles' : '/accueil'" class="back-link">
+      <mat-icon>arrow_back</mat-icon> Retour aux offres
+    </a>
+  </header>
+
+  <div class="postuler-content">
+
+    <!-- LOADING -->
+    <div class="loading" *ngIf="loadingOffre"><mat-spinner diameter="40"></mat-spinner></div>
+
+    <!-- SUCCÈS -->
+    <div class="success-card" *ngIf="submitted">
+      <div class="success-icon"><mat-icon>check_circle</mat-icon></div>
+      <h2>Candidature envoyée !</h2>
+      <p>Votre dossier a bien été enregistré et transmis à notre équipe de recrutement.</p>
+      <p *ngIf="messageSucces" class="success-hint">{{ messageSucces }}</p>
+      <p *ngIf="!motDePasseTemporaire" class="success-hint">
+        {{ estCandidatConnecte ? 'Vous pouvez suivre l\'avancement de votre candidature depuis votre espace « Mes candidatures ».' : 'Connectez-vous avec les identifiants reçus par email pour suivre l\'avancement de votre candidature.' }}
+      </p>
+
+      <div *ngIf="motDePasseTemporaire" class="credentials-fallback">
+        <p class="credentials-fallback__title">Vos identifiants de connexion (à conserver) :</p>
+        <p><strong>Email :</strong> {{ candidatEmail }}</p>
+        <p class="credentials-fallback__row">
+          <span><strong>Mot de passe temporaire :</strong> <code class="credentials-fallback__code">{{ motDePasseTemporaire }}</code></span>
+          <button type="button" class="copy-btn" (click)="copierMotDePasse()">{{ mdpCopie ? 'Copié !' : 'Copier' }}</button>
+        </p>
+      </div>
+
+      <div class="success-actions">
+        <a *ngIf="!estCandidatConnecte" mat-raised-button routerLink="/login" [queryParams]="{ email: candidatEmail }" class="btn-retour">
+          <mat-icon>login</mat-icon> Se connecter
+        </a>
+        <a *ngIf="estCandidatConnecte" mat-raised-button routerLink="/mes-candidatures" class="btn-retour">
+          <mat-icon>assignment_turned_in</mat-icon> Mes candidatures
+        </a>
+        <a mat-raised-button [routerLink]="estCandidatConnecte ? '/offres-disponibles' : '/accueil'" class="btn-retour">
+          <mat-icon>work</mat-icon> Voir les offres
+        </a>
+      </div>
+    </div>
+
+    <!-- FORMULAIRE -->
+    <ng-container *ngIf="!loadingOffre && !submitted && offre">
+
+      <div class="offre-recap">
+        <mat-icon>work</mat-icon>
+        <div>
+          <h3>{{ offre.titre }}</h3>
+          <span *ngIf="offre.posteIntitule">{{ offre.posteIntitule }}</span>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2>Votre candidature</h2>
+
+        <form [formGroup]="infoForm" (ngSubmit)="onSubmit()">
+
+          <div class="row">
+            <mat-form-field appearance="outline">
+              <mat-label>Nom</mat-label>
+              <input matInput formControlName="nom">
+              <mat-error *ngIf="infoForm.get('nom')?.hasError('required')">Obligatoire</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Prénom</mat-label>
+              <input matInput formControlName="prenom">
+              <mat-error *ngIf="infoForm.get('prenom')?.hasError('required')">Obligatoire</mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="row">
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="email">
+              <mat-error *ngIf="infoForm.get('email')?.hasError('required')">Obligatoire</mat-error>
+              <mat-error *ngIf="infoForm.get('email')?.hasError('email')">Format invalide</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Téléphone</mat-label>
+              <input matInput formControlName="telephone" placeholder="+216 XX XXX XXX">
+            </mat-form-field>
+          </div>
+          <div class="row">
+            <mat-form-field appearance="outline">
+              <mat-label>Situation familiale</mat-label>
+              <mat-select formControlName="situationFamiliale">
+                <mat-option value="Célibataire">Célibataire</mat-option>
+                <mat-option value="Marié(e)">Marié(e)</mat-option>
+                <mat-option value="Divorcé(e)">Divorcé(e)</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Années d'expérience</mat-label>
+              <input matInput type="number" min="0" formControlName="anneesExperience">
+            </mat-form-field>
+          </div>
+
+          <div class="cv-upload-zone" [class.cv-upload-zone--filled]="photoFile" (click)="photoInput.click()">
+            <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)">
+            <mat-icon>{{ photoFile ? 'account_circle' : 'add_a_photo' }}</mat-icon>
+            <span *ngIf="!photoFile">Ajoutez une photo (optionnel)</span>
+            <span *ngIf="photoFile" class="cv-name">{{ photoFile.name }}</span>
+          </div>
+          <div class="cv-error" *ngIf="photoError">
+            <mat-icon>error_outline</mat-icon> {{ photoError }}
+          </div>
+          <div class="cv-upload-zone" [class.cv-upload-zone--filled]="cvFile" (click)="cvInput.click()">
+            <input #cvInput type="file" accept=".pdf" hidden (change)="onCvSelected($event)">
+            <mat-icon>{{ cvFile ? 'description' : 'upload_file' }}</mat-icon>
+            <span *ngIf="!cvFile">Cliquez pour uploader votre CV (PDF uniquement, max 10 Mo)</span>
+            <span *ngIf="cvFile" class="cv-name">{{ cvFile.name }}</span>
+            <span *ngIf="cvFile" class="cv-size">{{ (cvFile.size / 1024 / 1024 | number:'1.1-2') }} Mo</span>
+          </div>
+          <div class="cv-error" *ngIf="cvError">
+            <mat-icon>error_outline</mat-icon> {{ cvError }}
+          </div>
+
+          <div class="error-message" *ngIf="errorMessage">
+            <mat-icon>error_outline</mat-icon> {{ errorMessage }}
+          </div>
+
+          <div class="submit-zone">
+            <p class="rgpd-note">
+              <mat-icon>lock</mat-icon>
+              Vos données sont utilisées uniquement dans le cadre de ce recrutement.
+            </p>
+            <button mat-raised-button type="submit" class="btn-submit" [disabled]="sending">
+              <mat-spinner diameter="18" *ngIf="sending"></mat-spinner>
+              <span *ngIf="!sending">
+                <mat-icon>send</mat-icon> Soumettre ma candidature
+              </span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </ng-container>
+
+  </div>
+
+</div>

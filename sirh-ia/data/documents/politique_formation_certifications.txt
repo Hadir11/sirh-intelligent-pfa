@@ -1,0 +1,20 @@
+# POLITIQUE DE FORMATION ET CERTIFICATIONS — ARABSOFT
+
+## 1. Plan de développement des compétences
+- ArabSoft consacre un budget annuel dédié à la formation continue de ses collaborateurs afin d'accompagner l'évolution technologique des métiers du numérique.
+- Le catalogue de formations comprend des cursus techniques (Spring Boot, Angular, Microservices, Cloud AWS/Azure, DevOps, IA générative, Sécurité) et des formations transversales (Gestion de projet agile Scrum, Communication professionnelle, Leadership pour managers).
+- L'analyse GPEC (Gestion Prévisionnelle des Emplois et des Compétences) intégrée au SIRH identifie automatiquement les écarts de compétences des collaborateurs et suggère des formations prioritaires adaptées à chaque profil.
+
+## 2. Prise en charge des certifications professionnelles
+- ArabSoft encourage vivement le passage de certifications d'État et d'éditeurs renommés (Oracle Java SE Certified, AWS Solutions Architect, Spring Professional, Professional Scrum Master, PMP, ISTQB).
+- Conditions de financement :
+  * ArabSoft finance à 100% les frais d'inscription et de passage d'examen pour les certifications ciblées par la stratégie de l'entreprise.
+  * Les coûts des supports de préparation, licences d'entraînement et examens blancs sont également pris en charge.
+  * En contrepartie, le collaborateur s'engage à une clause de fidélité de 12 mois suivant l'obtention de la certification. En cas de départ volontaire avant cette échéance, un remboursement dégressif des frais d'examen peut être appliqué.
+
+## 3. Modalités d'inscription aux formations
+- Les inscriptions peuvent être initiées :
+  * Soit directement par le collaborateur depuis l'onglet « Catalogue Formations » du SIRH.
+  * Soit par le Manager d'équipe lors de l'entretien annuel d'évaluation.
+  * Soit automatiquement suggérées par l'analyse GPEC suite à la détection d'une compétence manquante sur le poste.
+- Chaque formation complétée donne lieu à une mise à jour immédiate du profil de compétences de l'employé dans le SIRH.

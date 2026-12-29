@@ -1,0 +1,177 @@
+<div class="page-band">
+  <div>
+    <h1>Matching Global IA</h1>
+    <p>Analyse bidirectionnelle candidats ↔ offres ouvertes</p>
+  </div>
+  <button mat-raised-button class="btn-calculer" (click)="calculer()" [disabled]="loading">
+    <mat-spinner diameter="18" *ngIf="loading"></mat-spinner>
+    <mat-icon *ngIf="!loading">auto_awesome</mat-icon>
+    <span *ngIf="!loading">{{ calcule ? 'Recalculer' : 'Lancer l\'analyse' }}</span>
+  </button>
+</div>
+
+<div class="loading-center" *ngIf="loading">
+  <mat-spinner diameter="48"></mat-spinner>
+  <p>Analyse en cours — Python calcule les scores NLP...</p>
+</div>
+
+<ng-container *ngIf="!loading && calcule">
+
+  <!-- Bouton envoyer -->
+  <div class="action-bar" *ngIf="selectionnes.size > 0">
+    <span class="selection-count">
+      <mat-icon>check_circle</mat-icon>
+      {{ selectionnes.size }} proposition(s) sélectionnée(s)
+    </span>
+    <button mat-raised-button class="btn-envoyer" (click)="envoyerPropositions()" [disabled]="sending">
+      <mat-spinner diameter="18" *ngIf="sending"></mat-spinner>
+      <mat-icon *ngIf="!sending">send</mat-icon>
+      <span *ngIf="!sending">Envoyer les propositions</span>
+    </button>
+  </div>
+
+  <mat-tab-group animationDuration="200ms">
+
+    <!-- Onglet 1 : Par candidat -->
+<mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon style="margin-right:6px">person_search</mat-icon>
+        Candidat → Toutes les offres ({{ parCandidat.length }})
+      </ng-template>
+
+      <div class="tab-content">
+        <p class="tab-desc">Pour chaque candidat, le détail de son score sur toutes les offres ouvertes analysées, avec indication de la meilleure opportunité et des candidatures déjà en cours.</p>
+
+        <div class="talent-grid" *ngIf="parCandidat.length > 0">
+          <div class="talent-card" *ngFor="let m of parCandidat">
+
+            <div class="talent-header">
+              <div class="talent-icon"><mat-icon>person</mat-icon></div>
+              <div>
+                <span class="employe-nom">{{ m.candidatNom }}</span>
+                <span class="employe-email">{{ m.candidatEmail }}</span>
+              </div>
+            </div>
+
+            <div class="no-offer-msg" *ngIf="!m.meilleureOffreId">
+              <mat-icon>info</mat-icon>
+              <span>{{ m.message }}</span>
+            </div>
+
+            <div class="meilleure-offre-block" *ngIf="m.meilleureOffreId">
+              <span class="poste-tag poste-tag--suggested">Meilleure opportunité</span>
+              <div class="offre-suggestion">
+                <span class="offre-nom">{{ m.meilleureOffreTitre }}</span>
+                <span class="offre-score" [style.color]="scoreColor(m.score)">{{ m.score | number:'1.0-0' }}%</span>
+              </div>
+            </div>
+
+            <div class="toutes-offres-detail">
+              <span class="section-label">Détail par offre</span>
+              <div class="offre-ligne" *ngFor="let o of m.toutesOffres">
+                <span class="offre-ligne-titre">{{ o.offreTitre }}</span>
+                <span class="offre-ligne-score" [style.color]="scoreColor(o.score)">{{ o.score | number:'1.0-0' }}%</span>
+                <span class="offre-ligne-statut" [ngClass]="o.dejaCandidature ? 'statut-deja' : 'statut-libre'">
+                  {{ o.dejaCandidature ? 'Déjà candidat' : 'Non postulé' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="comp-chips" style="margin-top: 0.5rem">
+              <span class="chip chip--ok" *ngFor="let c of m.competences">{{ c }}</span>
+            </div>
+
+            <div class="match-actions" *ngIf="m.meilleureOffreId">
+              <mat-checkbox
+                [checked]="isSelected(m.candidatId, m.meilleureOffreId)"
+                (change)="toggleSelection(m.candidatId, m.meilleureOffreId)"
+                color="primary">
+                Proposer "{{ m.meilleureOffreTitre }}" à ce candidat
+              </mat-checkbox>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="parCandidat.length === 0">
+          <mat-icon>person_off</mat-icon>
+          <p>Aucun candidat avec compétences extraites depuis leur CV.</p>
+        </div>
+      </div>
+    </mat-tab>
+    <!-- Onglet 2 : Par offre -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon style="margin-right:6px">work_history</mat-icon>
+        Offre → Meilleurs candidats ({{ parOffre.length }})
+      </ng-template>
+
+      <div class="tab-content">
+        <p class="tab-desc">Pour chaque offre ouverte, le classement de tous les candidats par score NLP.</p>
+
+        <div class="offres-list" *ngIf="parOffre.length > 0">
+          <div class="offre-block" *ngFor="let offre of parOffre">
+
+            <div class="offre-header">
+              <mat-icon>work</mat-icon>
+              <h3>{{ offre.offreTitre }}</h3>
+              <span class="poste-tag">{{ offre.posteIntitule }}</span>
+            </div>
+
+            <div class="classement-table">
+              <div class="classement-row classement-row--header">
+                <span>#</span>
+                <span>Candidat</span>
+                <span>Score NLP</span>
+                <span>Déjà candidat</span>
+                <span>Action</span>
+              </div>
+              <div class="classement-row" *ngFor="let item of getTopCandidats(offre.classement, 5)"
+                   [class.classement-row--deja]="item.dejaCandidature">
+                <span class="rang" [class.rang--top]="item.rang <= 3">{{ item.rang }}</span>
+                <div class="candidat-mini">
+                  <span class="mini-avatar">{{ item.candidatNom[0] }}</span>
+                  <div>
+                    <span class="mini-nom">{{ item.candidatNom }}</span>
+                    <span class="mini-email">{{ item.candidatEmail }}</span>
+                  </div>
+                </div>
+                <span class="score-pill" [style.color]="scoreColor(item.score)"
+                      [style.background]="scoreColor(item.score) + '18'">
+                  {{ item.score | number:'1.0-0' }}%
+                </span>
+                <span class="deja-badge" *ngIf="item.dejaCandidature">
+                  <mat-icon>check</mat-icon> Oui
+                </span>
+                <span class="pas-encore" *ngIf="!item.dejaCandidature">—</span>
+                <mat-checkbox *ngIf="!item.dejaCandidature"
+                  [checked]="isSelected(item.candidatId, offre.offreId)"
+                  (change)="toggleSelection(item.candidatId, offre.offreId)"
+                  color="primary"
+                  matTooltip="Proposer cette offre à ce candidat">
+                </mat-checkbox>
+                <span *ngIf="item.dejaCandidature" style="color:var(--c-gray-500);font-size:0.8rem">
+                  Déjà en cours
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="parOffre.length === 0">
+          <mat-icon>work_off</mat-icon>
+          <p>Aucune offre ouverte avec des compétences définies.</p>
+        </div>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+
+</ng-container>
+
+<div class="empty-state" *ngIf="!loading && !calcule">
+  <mat-icon>auto_awesome</mat-icon>
+  <p>Cliquez sur "Lancer l'analyse" pour calculer le matching global.</p>
+  <span>Python analysera tous les candidats face à toutes les offres ouvertes.</span>
+</div>

@@ -1,0 +1,35 @@
+:host { display: block; }
+.loading-center { display: flex; justify-content: center; padding: 3rem; }
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; @media (max-width: 900px) { grid-template-columns: 1fr; } }
+
+.card { background: #fff; border-radius: 14px; border: 1px solid var(--c-gray-200); padding: 1.25rem; }
+
+.card-header {
+  display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;
+  mat-icon { color: var(--c-blue-600); font-size: 20px; width: 20px; height: 20px; }
+  h2 { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 1rem; color: var(--c-black-900); margin: 0; flex: 1; }
+  .voir-plus { font-size: 0.78rem; color: var(--c-blue-600); text-decoration: none; font-weight: 600; }
+}
+
+.commentaire { font-size: 0.85rem; color: var(--c-gray-500); margin: 0 0 0.75rem; }
+
+.postes-list, .formations-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.poste-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.6rem 0.75rem; background: var(--c-gray-50); border-radius: 8px;
+  .poste-nom { font-weight: 600; font-size: 0.88rem; color: var(--c-black-900); }
+}
+
+.score-pill { border-radius: 6px; padding: 0.2rem 0.5rem; font-weight: 700; font-size: 0.82rem; }
+
+.formation-item {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.6rem 0.75rem; background: var(--c-gray-50); border-radius: 8px;
+  mat-icon { color: var(--c-blue-600); font-size: 18px; width: 18px; height: 18px; }
+  .formation-titre { display: block; font-weight: 600; font-size: 0.85rem; color: var(--c-black-900); }
+  .formation-duree { display: block; font-size: 0.75rem; color: var(--c-gray-500); }
+}
+
+.empty-mini { font-size: 0.85rem; color: var(--c-gray-500); padding: 0.5rem 0; }

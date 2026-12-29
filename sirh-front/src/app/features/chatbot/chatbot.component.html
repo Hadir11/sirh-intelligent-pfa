@@ -1,0 +1,59 @@
+<div class="page-band">
+  <div>
+    <h1>Assistant RH</h1>
+    <p>Posez vos questions sur votre profil, vos compétences ou les procédures RH</p>
+  </div>
+</div>
+
+<div class="chat-container">
+
+  <div class="messages-list" #messagesContainer>
+    <div *ngFor="let msg of messages" class="message-row" [class.message-row--user]="msg.role === 'user'">
+
+      <div class="message-avatar" *ngIf="msg.role === 'bot'">
+        <mat-icon>smart_toy</mat-icon>
+      </div>
+
+      <div class="message-bubble" [class.message-bubble--user]="msg.role === 'user'">
+        <span class="message-text">{{ msg.texte }}</span>
+        <div class="message-sources" *ngIf="msg.sources?.length">
+          <span class="sources-label">Sources :</span>
+          <span class="source-chip" *ngFor="let s of msg.sources">{{ s }}</span>
+        </div>
+        <span class="message-time">{{ msg.timestamp | date:'HH:mm' }}</span>
+      </div>
+
+      <div class="message-avatar message-avatar--user" *ngIf="msg.role === 'user'">
+        <mat-icon>person</mat-icon>
+      </div>
+
+    </div>
+
+    <div class="message-row" *ngIf="loading">
+      <div class="message-avatar"><mat-icon>smart_toy</mat-icon></div>
+      <div class="message-bubble typing">
+        <mat-spinner diameter="16"></mat-spinner>
+        <span>L'assistant réfléchit...</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="suggestions" *ngIf="messages.length <= 1">
+    <button class="suggestion-chip" *ngFor="let s of suggestions" (click)="envoyer(s)">
+      {{ s }}
+    </button>
+  </div>
+
+  <div class="chat-input-bar">
+    <input
+      type="text"
+      placeholder="Posez votre question..."
+      [(ngModel)]="questionCourante"
+      (keyup.enter)="envoyer()"
+      [disabled]="loading">
+    <button mat-raised-button class="btn-envoyer" (click)="envoyer()" [disabled]="!questionCourante.trim() || loading">
+      <mat-icon>send</mat-icon>
+    </button>
+  </div>
+
+</div>

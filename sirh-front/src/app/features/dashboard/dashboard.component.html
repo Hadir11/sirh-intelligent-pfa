@@ -1,0 +1,716 @@
+<!-- Bande de bienvenue -->
+<div class="page-band">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p>Bienvenue, {{ prenom }} — {{ roleLabel }}</p>
+  </div>
+  <span class="date-badge">{{ today | date:'EEEE d MMMM yyyy':'':'fr' }}</span>
+</div>
+
+<!-- Dashboard stats (Admin RH / Manager) -->
+<ng-container *ngIf="isAdmin">
+
+  <div class="loading-center" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && stats">
+
+    <!-- ── KPI Cards ─────────────────────────────────── -->
+    <div class="kpi-grid">
+
+      <div class="kpi-card kpi-card--blue">
+        <div class="kpi-icon"><mat-icon>groups</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ stats.totalEmployes }}</span>
+          <span class="kpi-label">Employés</span>
+          <span class="kpi-sub" *ngIf="stats.nouveauxEmployesCeMois > 0">
+            +{{ stats.nouveauxEmployesCeMois }} ce mois
+          </span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--orange">
+        <div class="kpi-icon"><mat-icon>work</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ stats.offresOuvertes }}</span>
+          <span class="kpi-label">Offres ouvertes</span>
+          <a routerLink="/offres" class="kpi-link">Voir les offres →</a>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--amber">
+        <div class="kpi-icon"><mat-icon>description</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ stats.candidaturesEnAttente }}</span>
+          <span class="kpi-label">Candidatures en attente</span>
+          <span class="kpi-sub" *ngIf="stats.selectionsEnCours > 0">
+            {{ stats.selectionsEnCours }} sélection(s) en cours
+          </span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--green">
+        <div class="kpi-icon"><mat-icon>event</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ stats.entretiensASemaine }}</span>
+          <span class="kpi-label">Entretiens cette semaine</span>
+          <a routerLink="/entretiens" class="kpi-link">Voir les entretiens →</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Ligne 2 : Effectifs + Activité ────────────── -->
+    <div class="row-2">
+      
+
+      
+
+    
+
+      <!-- Répartition par département -->
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>apartment</mat-icon>
+          <h2>Effectifs par département</h2>
+        </div>
+        <div class="dept-list">
+          <div class="dept-item" *ngFor="let d of stats.effectifsParDepartement">
+            <span class="dept-name">{{ d.departement }}</span>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar" [style.width.%]="getBarWidth(d.nombre)"></div>
+            </div>
+            <span class="dept-count">{{ d.nombre }}</span>
+          </div>
+          <div class="empty-mini" *ngIf="stats.effectifsParDepartement.length === 0">
+            Aucun département avec des employés.
+          </div>
+        </div>
+      </div>
+
+      <!-- Compétences -->
+      <div class="card card--compact">
+        <div class="card-header">
+          <mat-icon>extension</mat-icon>
+          <h2>Référentiel</h2>
+        </div>
+        <div class="ref-stats">
+          <div class="ref-item">
+            <span class="ref-value">{{ stats.totalCompetences }}</span>
+            <span class="ref-label">Compétences</span>
+          </div>
+          <div class="ref-item">
+            <span class="ref-value">{{ stats.totalEmployes }}</span>
+            <span class="ref-label">Employés</span>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top:1.25rem">
+          <mat-icon>insights</mat-icon>
+          <h2>Analyse GPEC</h2>
+        </div>
+        <p style="font-size:0.85rem;color:var(--c-gray-500);margin:0 0 0.75rem">
+          Détectez les compétences manquantes et les talents cachés dans vos équipes.
+        </p>
+        <a routerLink="/gpec" mat-raised-button class="btn-gpec">
+          <mat-icon>psychology</mat-icon> Lancer l'analyse
+        </a>
+      </div>
+      
+    </div>
+
+    <!-- ── Ligne 3 : Dernières candidatures + Derniers employés ── -->
+    <div class="row-2">
+
+      <!-- Dernières candidatures -->
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>description</mat-icon>
+          <h2>Dernières candidatures</h2>
+          <a routerLink="/offres" class="voir-plus">Voir tout →</a>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item" *ngFor="let c of stats.dernieresCandidatures">
+            <div class="activity-avatar">{{ c.candidat[0] }}</div>
+            <div class="activity-info">
+              <span class="activity-nom">{{ c.candidat }}</span>
+              <span class="activity-sub">{{ c.offre }}</span>
+            </div>
+            <div class="activity-right">
+              <span class="statut-chip" [style.color]="getStatutColor(c.statut)"
+                    [style.background]="getStatutColor(c.statut) + '18'">
+                {{ getStatutLabel(c.statut) }}
+              </span>
+              <span class="score-chip" *ngIf="c.score != null"
+                    [style.color]="getScoreColor(c.score)">
+                {{ c.score | number:'1.0-0' }}%
+              </span>
+              <span class="activity-date">{{ c.date }}</span>
+            </div>
+          </div>
+          <div class="empty-mini" *ngIf="stats.dernieresCandidatures.length === 0">
+            Aucune candidature reçue.
+          </div>
+        </div>
+      </div>
+
+      <!-- Derniers employés -->
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>person_add</mat-icon>
+          <h2>Derniers arrivants</h2>
+          <a routerLink="/employes" class="voir-plus">Voir tout →</a>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item" *ngFor="let e of stats.derniersEmployes">
+            <div class="activity-avatar activity-avatar--blue">{{ e.nom[0] }}</div>
+            <div class="activity-info">
+              <span class="activity-nom">{{ e.nom }}</span>
+              <span class="activity-sub">{{ e.poste }}</span>
+            </div>
+            <div class="activity-right">
+              <span class="dept-tag">{{ e.departement }}</span>
+              <span class="activity-date">{{ e.dateEmbauche }}</span>
+            </div>
+          </div>
+          <div class="empty-mini" *ngIf="stats.derniersEmployes.length === 0">
+            Aucun employé récent.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </ng-container>
+
+</ng-container>
+<!-- Dashboard Recruteur -->
+<ng-container *ngIf="isRecruteur && !isAdmin">
+
+  <div class="loading-center" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && stats">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+
+      <div class="kpi-card kpi-card--orange">
+        <div class="kpi-icon"><mat-icon>work</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ stats.offresActives }}</span>
+          <span class="kpi-label">Offres actives</span>
+          <a routerLink="/offres" class="kpi-link">Voir les offres →</a>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--amber">
+        <div class="kpi-icon"><mat-icon>description</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ stats.candidaturesEnAttente }}</span>
+          <span class="kpi-label">Candidatures en attente</span>
+          <a routerLink="/candidatures" class="kpi-link">Voir tout →</a>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--green">
+        <div class="kpi-icon"><mat-icon>event</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ stats.nombreEntretiensAVenir }}</span>
+          <span class="kpi-label">Entretiens à venir (7j)</span>
+          <a routerLink="/entretiens" class="kpi-link">Voir les entretiens →</a>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--blue">
+        <div class="kpi-icon"><mat-icon>mark_email_read</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ stats.selectionsEnCours }}</span>
+          <span class="kpi-label">Sélections en attente de réponse</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Ligne 2 : candidatures par offre + entretiens à venir -->
+    <div class="row-2">
+
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>work</mat-icon>
+          <h2>Candidatures par offre</h2>
+          <a routerLink="/candidatures" class="voir-plus">Voir tout →</a>
+        </div>
+        <div class="dept-list">
+          <div class="dept-item" *ngFor="let o of stats.candidaturesParOffre">
+            <span class="dept-name">{{ o.offreTitre }}</span>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar" [style.width.%]="getBarWidth(o.nombreCandidatures)"></div>
+            </div>
+            <span class="dept-count">{{ o.nombreCandidatures }}</span>
+          </div>
+          <div class="empty-mini" *ngIf="stats.candidaturesParOffre.length === 0">
+            Aucune candidature en attente actuellement.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>event</mat-icon>
+          <h2>Entretiens à venir</h2>
+          <a routerLink="/entretiens" class="voir-plus">Voir tout →</a>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item" *ngFor="let e of stats.entretiensAVenir">
+            <div class="activity-avatar activity-avatar--blue">{{ e.candidat[0] }}</div>
+            <div class="activity-info">
+              <span class="activity-nom">{{ e.candidat }}</span>
+              <span class="activity-sub">{{ e.offre }} — {{ getTypeLabel(e.type) }}</span>
+            </div>
+            <div class="activity-right">
+              <span class="activity-date">{{ e.dateHeure | date:'dd/MM HH:mm' }}</span>
+              <span class="dept-tag" *ngIf="e.lieu">{{ e.lieu }}</span>
+            </div>
+          </div>
+          <div class="empty-mini" *ngIf="stats.entretiensAVenir.length === 0">
+            Aucun entretien planifié dans les 7 prochains jours.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Dernières candidatures + Matching IA -->
+    <div class="row-2">
+
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>description</mat-icon>
+          <h2>Dernières candidatures reçues</h2>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item" *ngFor="let c of stats.dernieresCandidatures">
+            <div class="activity-avatar">{{ c.candidat[0] }}</div>
+            <div class="activity-info">
+              <span class="activity-nom">{{ c.candidat }}</span>
+              <span class="activity-sub">{{ c.offre }}</span>
+            </div>
+            <div class="activity-right">
+              <span class="score-chip" *ngIf="c.score != null" [style.color]="getScoreColor(c.score)">
+                {{ c.score | number:'1.0-0' }}%
+              </span>
+              <span class="activity-date">{{ c.date }}</span>
+            </div>
+          </div>
+          <div class="empty-mini" *ngIf="stats.dernieresCandidatures.length === 0">
+            Aucune candidature reçue.
+          </div>
+        </div>
+      </div>
+
+      <div class="card card--compact">
+        <div class="card-header">
+          <mat-icon>auto_awesome</mat-icon>
+          <h2>Matching Global IA</h2>
+        </div>
+        <p style="font-size:0.85rem;color:var(--c-gray-500);margin:0 0 0.75rem">
+          Découvrez les candidats dont le profil correspond mieux à une autre offre que celle où ils ont postulé.
+        </p>
+        <a routerLink="/matching-global" mat-raised-button class="btn-gpec">
+          <mat-icon>manage_search</mat-icon> Lancer l'analyse
+        </a>
+      </div>
+
+    </div>
+</ng-container>
+  </ng-container>
+  <!-- Dashboard Employé -->
+<ng-container *ngIf="isEmploye && !isAdmin && !isRecruteur">
+
+  <div class="loading-center" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && stats">
+
+    <div class="row-2">
+
+      <!-- Carte profil -->
+      <div class="card card--full">
+        <div class="card-header">
+          <mat-icon>badge</mat-icon>
+          <h2>Mon profil</h2>
+          <a routerLink="/ma-fiche" class="voir-plus">Voir ma fiche →</a>
+        </div>
+
+        <div class="profil-summary">
+          <div class="profil-avatar">{{ stats.nom?.[0] }}</div>
+          <div class="profil-info">
+            <span class="profil-nom">{{ stats.nom }}</span>
+            <span class="profil-matricule">{{ stats.matricule }}</span>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Poste</span>
+            <span class="info-value">{{ stats.posteIntitule || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Département</span>
+            <span class="info-value">{{ stats.departementNom || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Équipe</span>
+            <span class="info-value">{{ stats.equipeNom || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Manager</span>
+            <span class="info-value">{{ stats.managerNom || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Grade</span>
+            <span class="info-value">
+              {{ stats.gradeLibelle || '—' }}
+              <span class="echelon-badge" *ngIf="stats.gradeEchelon">
+                Échelon {{ stats.gradeEchelon }}
+              </span>
+            </span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Ancienneté</span>
+            <span class="info-value" *ngIf="stats.anneesAnciennete != null">
+              {{ stats.anneesAnciennete }} an(s), {{ stats.moisAnciennete }} mois
+            </span>
+            <span class="info-value" *ngIf="stats.anneesAnciennete == null">—</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row-2">
+
+      <!-- Compétences -->
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>extension</mat-icon>
+          <h2>Mes compétences</h2>
+          <span class="count-badge">{{ stats.nombreCompetences }}</span>
+        </div>
+        <div class="competences-wrap" *ngIf="stats.competences?.length > 0">
+          <span class="comp-chip" *ngFor="let c of stats.competences">{{ c }}</span>
+        </div>
+        <div class="empty-mini" *ngIf="!stats.competences?.length">
+          Aucune compétence enregistrée. Contactez votre RH pour mettre à jour votre profil.
+        </div>
+      </div>
+
+      <!-- Chatbot / accès rapides -->
+      <div class="card card--compact">
+        <div class="card-header">
+          <mat-icon>chat</mat-icon>
+          <h2>Assistant RH</h2>
+        </div>
+        <p style="font-size:0.85rem;color:var(--c-gray-500);margin:0 0 0.75rem">
+          Une question sur vos congés, vos formations ou une procédure RH ? Posez-la à notre assistant.
+        </p>
+        <a routerLink="/chatbot" mat-raised-button class="btn-gpec">
+          <mat-icon>chat</mat-icon> Ouvrir le chatbot
+        </a>
+      </div>
+
+    </div>
+
+  </ng-container>
+
+</ng-container>
+
+<!-- Dashboard Manager -->
+<ng-container *ngIf="isManager && !isAdmin">
+
+  <div class="loading-center" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && equipeStats">
+
+    <div class="kpi-grid">
+
+      <div class="kpi-card kpi-card--blue">
+        <div class="kpi-icon"><mat-icon>groups</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ equipeStats.totalMembres }}</span>
+          <span class="kpi-label">Membres de l'équipe</span>
+          <a routerLink="/mon-equipe" class="kpi-link">Voir mon équipe →</a>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--amber">
+        <div class="kpi-icon"><mat-icon>warning_amber</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ equipeStats.alertesGpec }}</span>
+          <span class="kpi-label">Écarts de compétences détectés</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--green">
+        <div class="kpi-icon"><mat-icon>insights</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ equipeStats.scoreMoyenEquipe }}%</span>
+          <span class="kpi-label">Compatibilité moyenne équipe</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--orange">
+        <div class="kpi-icon"><mat-icon>extension</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ equipeStats.totalCompetences }}</span>
+          <span class="kpi-label">Compétences cumulées</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row-2">
+
+      <!-- Répartition par poste -->
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>work</mat-icon>
+          <h2>Répartition par poste</h2>
+        </div>
+        <div class="dept-list">
+          <div class="dept-item" *ngFor="let p of equipeStats.parPoste">
+            <span class="dept-name">{{ p.poste }}</span>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar" [style.width.%]="(p.nombre / equipeStats.totalMembres) * 100"></div>
+            </div>
+            <span class="dept-count">{{ p.nombre }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alertes GPEC -->
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>warning_amber</mat-icon>
+          <h2>Membres avec écarts de compétences</h2>
+          <a routerLink="/mon-equipe" class="voir-plus">Voir mon équipe →</a>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item" *ngFor="let m of equipeStats.membresAvecAlerte">
+            <div class="activity-avatar" style="background:rgba(242,121,15,0.12);color:var(--c-orange-600)">
+              {{ m.employeNom[0] }}
+            </div>
+            <div class="activity-info">
+              <span class="activity-nom">{{ m.employeNom }}</span>
+              <span class="activity-sub">{{ m.posteIntitule }}</span>
+            </div>
+            <div class="activity-right">
+              <span class="score-chip" [style.color]="getScoreColor(m.scoreCompatibilite)">
+                {{ m.scoreCompatibilite | number:'1.0-0' }}%
+              </span>
+            </div>
+          </div>
+          <div class="empty-mini" *ngIf="equipeStats.membresAvecAlerte.length === 0">
+            Aucun écart détecté — votre équipe est bien alignée avec ses postes.
+          </div>
+        </div>
+      </div>
+
+    </div>
+<div class="card card--full">
+        <div class="card-header">
+          <mat-icon>school</mat-icon>
+          <h2>Suggestions de formation pour votre équipe</h2>
+          <a routerLink="/formations" class="voir-plus">Catalogue →</a>
+        </div>
+        <div class="suggestion-list" *ngIf="equipeStats.suggestionsFormation?.length > 0">
+          <div class="suggestion-item" *ngFor="let s of equipeStats.suggestionsFormation">
+            <div class="suggestion-avatar">{{ s.employeNom[0] }}</div>
+            <div class="suggestion-info">
+              <span class="suggestion-nom">{{ s.employeNom }}</span>
+              <span class="suggestion-sub">{{ s.posteIntitule }}</span>
+            </div>
+            <mat-icon class="suggestion-arrow">arrow_forward</mat-icon>
+            <div class="suggestion-formation">
+              <mat-icon>menu_book</mat-icon>
+              <span>{{ s.formation.titre }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="empty-mini" *ngIf="!equipeStats.suggestionsFormation?.length">
+          Aucune formation du catalogue ne correspond aux écarts détectés actuellement.
+        </div>
+      </div>
+  </ng-container>
+
+</ng-container>
+
+<!-- Dashboard Candidat -->
+<ng-container *ngIf="isCandidat">
+
+  <div class="loading-center" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <div class="kpi-grid">
+
+      <div class="kpi-card kpi-card--blue">
+        <div class="kpi-icon"><mat-icon>description</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ candidaturesCandidat.length }}</span>
+          <span class="kpi-label">Mes candidatures</span>
+          <a routerLink="/mes-candidatures" class="kpi-link">Suivre mes candidatures →</a>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--amber">
+        <div class="kpi-icon"><mat-icon>schedule</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ nbCandidaturesEnAttente }}</span>
+          <span class="kpi-label">En attente de réponse</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--green">
+        <div class="kpi-icon"><mat-icon>work</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ offresOuvertes.length }}</span>
+          <span class="kpi-label">Offres ouvertes chez ArabSoft</span>
+          <a routerLink="/offres-disponibles" class="kpi-link">Voir les offres →</a>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card--orange">
+        <div class="kpi-icon"><mat-icon>picture_as_pdf</mat-icon></div>
+        <div class="kpi-content">
+          <span class="kpi-value" style="font-size:1.25rem">{{ profilCandidat?.cvDisponible ? 'CV déposé' : 'CV absent' }}</span>
+          <span class="kpi-label">État de mon CV de profil</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row-2">
+
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>assignment_turned_in</mat-icon>
+          <h2>Mes candidatures récentes</h2>
+          <a routerLink="/mes-candidatures" class="voir-plus">Voir tout →</a>
+        </div>
+        <div class="activity-list" *ngIf="candidaturesCandidat.length > 0">
+          <div class="activity-item" *ngFor="let c of candidaturesCandidat.slice(0, 4)">
+            <div class="activity-avatar activity-avatar--blue">
+              {{ (c.offreTitre || 'O')[0] }}
+            </div>
+            <div class="activity-info">
+              <span class="activity-nom">{{ c.offreTitre }}</span>
+              <span class="activity-sub">Postulé le {{ c.dateSoumission | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="activity-right">
+              <span class="statut-chip" [style.color]="getStatutColor(c.statut)" [style.background]="getStatutColor(c.statut) + '18'">
+                {{ getStatutLabel(c.statut) }}
+              </span>
+              <span class="score-chip" [style.color]="getScoreColor(c.scoreMatchingNLP)" *ngIf="c.scoreMatchingNLP != null">
+                {{ c.scoreMatchingNLP | number:'1.0-0' }}%
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="empty-mini" *ngIf="candidaturesCandidat.length === 0">
+          Vous n'avez pas encore postulé. Découvrez nos offres ouvertes !
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>person</mat-icon>
+          <h2>Mon profil candidat</h2>
+        </div>
+
+        <ng-container *ngIf="profilCandidat; else profilIntrouvable">
+          <div class="profil-summary">
+            <div class="profil-avatar">{{ initialesCandidat }}</div>
+            <div class="profil-info">
+              <span class="profil-nom">{{ profilCandidat.prenom }} {{ profilCandidat.nom }}</span>
+              <span class="profil-matricule">{{ profilCandidat.email }}</span>
+            </div>
+          </div>
+
+          <div class="infos-liste">
+            <div><span>Téléphone :</span> {{ profilCandidat.telephone || 'Non renseigné' }}</div>
+            <div><span>Expérience :</span> {{ profilCandidat.anneesExperience != null ? profilCandidat.anneesExperience + ' an(s)' : 'Non renseignée' }}</div>
+            <div><span>Situation familiale :</span> {{ profilCandidat.situationFamiliale || 'Non renseignée' }}</div>
+          </div>
+
+          <div class="comp-titre">Mes compétences</div>
+          <div class="competences-wrap" *ngIf="profilCandidat.competences?.length; else pasDeCompetences">
+            <span class="comp-chip" *ngFor="let comp of profilCandidat.competences">{{ comp }}</span>
+          </div>
+          <ng-template #pasDeCompetences>
+            <div class="empty-mini">Importez votre CV en PDF pour extraire automatiquement vos compétences.</div>
+          </ng-template>
+
+          <div class="cv-actions">
+            <input type="file" #cvFileInput accept=".pdf" style="display:none" (change)="uploaderCV($event)">
+            <button mat-raised-button color="primary" type="button" (click)="cvFileInput.click()" [disabled]="uploadingCV">
+              <mat-icon>upload_file</mat-icon>
+              {{ uploadingCV ? 'Envoi en cours...' : (profilCandidat.cvDisponible ? 'Mettre à jour mon CV' : 'Déposer mon CV (PDF)') }}
+            </button>
+            <mat-spinner *ngIf="uploadingCV" diameter="20"></mat-spinner>
+          </div>
+          <div class="cv-ok" *ngIf="cvMessage">{{ cvMessage }}</div>
+          <div class="cv-ko" *ngIf="cvErreur">{{ cvErreur }}</div>
+        </ng-container>
+
+        <ng-template #profilIntrouvable>
+          <div class="empty-mini">
+            Aucune fiche candidat n'est encore liée à votre compte. Postulez à une offre avec votre adresse email ({{ authEmail }}) pour créer votre dossier automatiquement.
+          </div>
+        </ng-template>
+      </div>
+
+    </div>
+
+    <div class="card card--full offres-candidat-card">
+      <div class="card-header">
+        <mat-icon>work</mat-icon>
+        <h2>Offres ouvertes à ne pas manquer</h2>
+        <a routerLink="/offres-disponibles" class="voir-plus">Toutes les offres →</a>
+      </div>
+
+      <div class="offres-apercu" *ngIf="offresOuvertes.length > 0; else aucuneOffre">
+        <div class="offre-apercu-item" *ngFor="let o of offresOuvertes.slice(0, 3)">
+          <div class="offre-apercu-info">
+            <span class="offre-apercu-titre">{{ o.titre }}</span>
+            <span class="offre-apercu-sub">{{ o.posteIntitule || 'ArabSoft' }} · Publiée le {{ o.datePublication | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <a *ngIf="!idsOffresPostulees.has(o.id)" mat-raised-button class="btn-postuler-dash" [routerLink]="['/postuler', o.id]">Postuler</a>
+          <span *ngIf="idsOffresPostulees.has(o.id)" class="badge-deja">Déjà postulé</span>
+        </div>
+      </div>
+      <ng-template #aucuneOffre>
+        <div class="empty-mini">Aucune offre ouverte actuellement. Revenez bientôt !</div>
+      </ng-template>
+    </div>
+
+  </ng-container>
+
+</ng-container>
+
+<!-- Vue générique (autres cas) -->
+<ng-container *ngIf="!isAdmin && !isRecruteur && !isEmploye && !isManager && !isCandidat">
+  <div class="welcome-simple">
+    <mat-icon>waving_hand</mat-icon>
+    <h2>Bienvenue dans votre espace {{ roleLabel | lowercase }}.</h2>
+    <p>Utilisez le menu de navigation pour accéder à vos fonctionnalités.</p>
+  </div>
+</ng-container>

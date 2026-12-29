@@ -1,0 +1,129 @@
+<div class="employe-form-page">
+
+  <div class="page-band">
+    <div class="page-band__title">
+      <button mat-icon-button routerLink="/employes" aria-label="Retour" class="band-back">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1>{{ isEdit ? "Modifier l'employé" : 'Nouvel employé' }}</h1>
+        <p>{{ isEdit ? "Mettez à jour les informations de l'employé" : 'Créez un compte et une fiche employé' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="loading" *ngIf="loading">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading">
+
+      <h2 class="section-title">Identité</h2>
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Matricule</mat-label>
+          <input matInput formControlName="matricule">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Date d'embauche</mat-label>
+          <input matInput type="date" formControlName="dateEmbauche">
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Nom</mat-label>
+          <input matInput formControlName="nom">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Prénom</mat-label>
+          <input matInput formControlName="prenom">
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Date de naissance</mat-label>
+          <input matInput type="date" formControlName="dateNaissance">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Téléphone</mat-label>
+          <input matInput formControlName="telephone">
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Adresse</mat-label>
+        <input matInput formControlName="adresse">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Situation familiale</mat-label>
+        <input matInput formControlName="situationFamiliale">
+      </mat-form-field>
+
+      <h2 class="section-title">Affectation</h2>
+      <div class="row row-3">
+        <mat-form-field appearance="outline">
+          <mat-label>Département</mat-label>
+          <mat-select formControlName="departementId">
+            <mat-option [value]="null">— Aucun —</mat-option>
+            <mat-option *ngFor="let d of departements" [value]="d.id">{{ d.nom }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Poste</mat-label>
+          <mat-select formControlName="posteId">
+            <mat-option [value]="null">— Aucun —</mat-option>
+            <mat-option *ngFor="let p of postes" [value]="p.id">{{ p.intitule }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Grade</mat-label>
+          <mat-select formControlName="gradeId">
+            <mat-option [value]="null">— Aucun —</mat-option>
+            <mat-option *ngFor="let g of grades" [value]="g.id">{{ g.libelle }} (éch. {{ g.echelon }})</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    <h2 class="section-title">Compétences</h2>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Compétences de l'employé</mat-label>
+        <mat-select formControlName="competenceIds" multiple>
+          <mat-option *ngFor="let c of competences" [value]="c.id">{{ c.libelle }}</mat-option>
+        </mat-select>
+      </mat-form-field> 
+      <ng-container *ngIf="!isEdit">
+        <h2 class="section-title">Compte utilisateur</h2>
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Mot de passe</mat-label>
+            <input matInput type="password" formControlName="motDePasse">
+          </mat-form-field>
+        </div>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Rôle</mat-label>
+          <mat-select formControlName="role">
+            <mat-option *ngFor="let r of roles" [value]="r">{{ r }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </ng-container>
+
+      <div class="actions">
+        <a mat-button routerLink="/employes">Annuler</a>
+        <button mat-raised-button type="submit" class="submit-btn" [disabled]="saving">
+          <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+          <span *ngIf="!saving">{{ isEdit ? 'Enregistrer' : 'Créer' }}</span>
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

@@ -1,0 +1,49 @@
+<div class="departement-form-page">
+
+  <div class="page-band">
+    <div class="page-band__title">
+      <button mat-icon-button routerLink="/departements" aria-label="Retour" class="band-back">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1>{{ isEdit ? 'Modifier le département' : 'Nouveau département' }}</h1>
+        <p>{{ isEdit ? 'Mettez à jour les informations du département' : 'Créez un nouveau département' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+
+    <div class="loading" *ngIf="loading">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading">
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nom du département</mat-label>
+        <input matInput formControlName="nom" placeholder="Informatique">
+        <mat-error *ngIf="form.get('nom')?.hasError('required')">Le nom est obligatoire</mat-error>
+        <mat-error *ngIf="form.get('nom')?.hasError('minlength')">Minimum 2 caractères</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Service</mat-label>
+        <input matInput formControlName="service" placeholder="Technique">
+        <mat-error *ngIf="form.get('service')?.hasError('required')">Le service est obligatoire</mat-error>
+        <mat-error *ngIf="form.get('service')?.hasError('minlength')">Minimum 2 caractères</mat-error>
+      </mat-form-field>
+
+      <div class="actions">
+        <a mat-button routerLink="/departements">Annuler</a>
+        <button mat-raised-button type="submit" class="submit-btn" [disabled]="saving">
+          <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+          <span *ngIf="!saving">{{ isEdit ? 'Enregistrer' : 'Créer' }}</span>
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

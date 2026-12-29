@@ -1,0 +1,28 @@
+﻿# Env / secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Build / deps
+**/node_modules/
+**/venv/
+**/target/
+**/dist/
+**/.angular/
+**/__pycache__/
+**/.pytest_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Runtime data
+**/uploads/
+sirh-ia/data/chroma_db/
+
+# Delivery artifacts
+*.zip

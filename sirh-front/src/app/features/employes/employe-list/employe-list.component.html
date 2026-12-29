@@ -1,0 +1,100 @@
+<div class="employe-list">
+
+  <div class="page-band">
+  <div>
+    <h1>Employés</h1>
+    <p>{{ employes.length }} employé(s)</p>
+  </div>
+  <a mat-raised-button class="page-band__action" routerLink="/employes/nouveau">
+    <mat-icon>add</mat-icon>
+    Nouvel employé
+  </a>
+</div>
+
+  <div class="search-bar">
+    <mat-icon>search</mat-icon>
+    <input
+      type="text"
+      placeholder="Rechercher par nom ou prénom..."
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="onSearchChange($event)">
+  </div>
+
+  <div class="table-wrap">
+    <div class="loading" *ngIf="loading">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+
+    <table mat-table [dataSource]="employes" *ngIf="!loading">
+
+      <ng-container matColumnDef="matricule">
+        <th mat-header-cell *matHeaderCellDef>Matricule</th>
+        <td mat-cell *matCellDef="let e">{{ e.matricule }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="nom">
+        <th mat-header-cell *matHeaderCellDef>Nom</th>
+        <td mat-cell *matCellDef="let e">{{ e.prenom }} {{ e.nom }}</td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let e">
+          <span style="font-size:0.82rem;color:var(--c-gray-500)">{{ e.email || '—' }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="departement">
+        <th mat-header-cell *matHeaderCellDef>Département / Équipe</th>
+        <td mat-cell *matCellDef="let e">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <span>{{ e.departementNom || '—' }}</span>
+            <span style="font-size:0.75rem;color:var(--c-orange-600);display:flex;align-items:center;gap:3px"
+                  *ngIf="e.equipeNom">
+              <mat-icon style="font-size:11px;width:11px;height:11px">group</mat-icon>
+              {{ e.equipeNom }}
+            </span>
+            <span style="font-size:0.72rem;color:#27AE60;font-weight:600;display:flex;align-items:center;gap:3px"
+                  *ngIf="e.role === 'MANAGER' && e.equipeNom">
+              <mat-icon style="font-size:11px;width:11px;height:11px">manage_accounts</mat-icon>
+              Manager {{ e.equipeNom }}
+            </span>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="poste">
+        <th mat-header-cell *matHeaderCellDef>Poste</th>
+        <td mat-cell *matCellDef="let e">{{ e.posteIntitule || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="grade">
+        <th mat-header-cell *matHeaderCellDef>Grade</th>
+        <td mat-cell *matCellDef="let e">{{ e.gradeLibelle || '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="echelon">
+        <th mat-header-cell *matHeaderCellDef>Échelon</th>
+        <td mat-cell *matCellDef="let e">{{ e.gradeEchelon ?? '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let e">
+          <a mat-icon-button [routerLink]="['/employes', e.id, 'modifier']" aria-label="Modifier">
+            <mat-icon>edit</mat-icon>
+          </a>
+          <button mat-icon-button (click)="supprimer(e)" aria-label="Supprimer">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+    </table>
+
+    <div class="empty-state" *ngIf="!loading && employes.length === 0">
+      <mat-icon>group_off</mat-icon>
+      <p>Aucun employé trouvé.</p>
+    </div>
+  </div>
+
+</div>

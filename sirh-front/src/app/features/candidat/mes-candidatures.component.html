@@ -1,0 +1,90 @@
+<div class="page-band">
+  <div>
+    <h1>Mes candidatures</h1>
+    <p>Suivez l'avancement de vos candidatures et vos scores de compatibilité</p>
+  </div>
+  <a mat-raised-button routerLink="/offres-disponibles" class="btn-band">
+    <mat-icon>work</mat-icon> Voir les offres disponibles
+  </a>
+</div>
+
+<div class="loading-center" *ngIf="loading">
+  <mat-spinner diameter="40"></mat-spinner>
+</div>
+
+<ng-container *ngIf="!loading">
+
+  <div class="erreur-box" *ngIf="erreur">
+    <mat-icon>info</mat-icon> {{ erreur }}
+  </div>
+
+  <div class="kpi-grid" *ngIf="!erreur">
+    <div class="kpi-card">
+      <span class="kpi-value">{{ candidatures.length }}</span>
+      <span class="kpi-label">Candidatures totales</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-value" style="color:#D97706">{{ nbEnAttente }}</span>
+      <span class="kpi-label">En attente</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-value" style="color:#27AE60">{{ nbValidees }}</span>
+      <span class="kpi-label">Validées</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-value" style="color:#C0392B">{{ nbRejetees }}</span>
+      <span class="kpi-label">Rejetées</span>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!erreur && candidatures.length === 0">
+    <mat-icon>assignment</mat-icon>
+    <h2>Vous n'avez pas encore postulé</h2>
+    <p>Consultez nos offres ouvertes et envoyez votre première candidature.</p>
+    <a mat-raised-button routerLink="/offres-disponibles" class="btn-primary-orange">
+      <mat-icon>work</mat-icon> Découvrir les offres
+    </a>
+  </div>
+
+  <div class="candidatures-list" *ngIf="!erreur">
+    <div class="candidature-card" *ngFor="let c of candidatures">
+      <div class="cand-top">
+        <div>
+          <h3>{{ c.offreTitre || 'Offre' }}</h3>
+          <span class="cand-date">Postulé le {{ c.dateSoumission | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <span class="statut-pill" [style.color]="getStatutColor(c.statut)" [style.background]="getStatutColor(c.statut) + '18'">
+          {{ getStatutLabel(c.statut) }}
+        </span>
+      </div>
+
+      <div class="cand-meta">
+        <div class="meta-item">
+          <span class="meta-label">Score de matching IA</span>
+          <span class="meta-value" [style.color]="getScoreColor(c.scoreMatchingNLP)">
+            {{ c.scoreMatchingNLP != null ? (c.scoreMatchingNLP | number:'1.0-1') + '%' : 'En cours de calcul' }}
+          </span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Entretiens programmés</span>
+          <span class="meta-value">{{ c.nombreEntretiens }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">CV transmis</span>
+          <span class="meta-value">{{ c.candidatCvDisponible ? 'Oui' : 'Non' }}</span>
+        </div>
+      </div>
+
+      <p class="cand-commentaire" *ngIf="c.commentaireIA">
+        <mat-icon>auto_awesome</mat-icon> {{ c.commentaireIA }}
+      </p>
+
+      <div class="cand-actions" *ngIf="c.offreId">
+        <a *ngIf="offresOuvertesIds.has(c.offreId)" mat-stroked-button [routerLink]="['/postuler', c.offreId]">
+          Voir l'offre
+        </a>
+      </div>
+    </div>
+  </div>
+
+</ng-container>

@@ -1,0 +1,73 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-sirh_db}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-sirh_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  sirh-ia:
+    build:
+      context: ./sirh-ia
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/app/data/chroma_db
+      - ./sirh-ia/data/documents:/app/data/documents
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build:
+      context: ./SIRH
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-sirh_db}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-in-production-minimum-256-bits-long-secret}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-SIRH ArabSoft <sirh.rh.arabsoft@gmail.com>}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8082}
+      FRONT_URL: ${FRONT_URL:-http://localhost:4200}
+      IA_BASE_URL: http://sirh-ia:8000
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      SHOW_SQL: "false"
+    ports:
+      - "8082:8082"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      sirh-ia:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./sirh-front
+    ports:
+      - "${FRONT_PORT:-4200}:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  chroma_data:
+  uploads_data:

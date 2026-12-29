@@ -1,0 +1,76 @@
+:host { display: block; }
+
+.filtre-tabs {
+  display: flex; gap: 0.5rem;
+  button {
+    padding: 0.4rem 0.9rem; border: 1px solid var(--c-gray-200); border-radius: 8px;
+    background: #fff; color: var(--c-gray-500); font-size: 0.85rem; cursor: pointer;
+    &.actif { background: var(--c-blue-600); color: #fff; border-color: var(--c-blue-600); }
+  }
+}
+
+.loading-center { display: flex; justify-content: center; padding: 3rem; }
+
+.groupes { display: flex; flex-direction: column; gap: 1.5rem; }
+
+.groupe-block { background: #fff; border-radius: 14px; border: 1px solid var(--c-gray-200); padding: 1.25rem; }
+
+.groupe-header {
+  display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;
+  padding-bottom: 0.75rem; border-bottom: 1px solid var(--c-gray-200);
+  mat-icon { color: var(--c-blue-600); }
+  h2 { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1rem; color: var(--c-black-900); margin: 0; flex: 1; }
+}
+
+.count-badge {
+  background: rgba(27,77,140,0.08); color: var(--c-blue-600);
+  border-radius: 999px; padding: 0.15rem 0.6rem; font-size: 0.78rem; font-weight: 700;
+}
+
+.candidature-item {
+  display: grid; grid-template-columns: 1fr 90px 30px 100px 100px 40px;
+  align-items: center; gap: 0.75rem; padding: 0.6rem 0;
+  border-bottom: 1px solid var(--c-gray-200);
+  &:last-child { border-bottom: none; }
+}
+
+.candidat-info {
+  display: flex; flex-direction: column; gap: 2px;
+  .candidat-nom { font-weight: 600; font-size: 0.88rem; color: var(--c-black-900); }
+  .candidat-email { font-size: 0.75rem; color: var(--c-gray-500); }
+}
+
+.matching-ia-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: rgba(242,121,15,0.1); color: var(--c-orange-600);
+  border-radius: 6px; padding: 0.1rem 0.4rem; font-size: 0.7rem; font-weight: 600; width: fit-content;
+  mat-icon { font-size: 11px; width: 11px; height: 11px; }
+}
+
+.score-info { display: flex; flex-direction: column; align-items: center;
+  .score-value { font-weight: 700; color: var(--c-blue-600); font-size: 0.95rem; }
+  .score-label { font-size: 0.68rem; color: var(--c-gray-500); }
+}
+
+.surqualifie-icon { color: var(--c-orange-500); }
+
+.statut-chip {
+  border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.75rem; font-weight: 600; text-align: center;
+  &--en_attente { background: rgba(242,121,15,0.1); color: var(--c-orange-600); }
+  &--validee { background: rgba(39,174,96,0.1); color: #27AE60; }
+  &--rejetee { background: rgba(192,57,43,0.1); color: #C0392B; }
+}
+
+.entretiens-count { font-size: 0.78rem; color: var(--c-gray-500); text-align: center; }
+
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; padding: 3rem; color: var(--c-gray-500);
+  mat-icon { font-size: 48px; width: 48px; height: 48px; opacity: 0.3; margin-bottom: 1rem; }
+  p { margin: 0; }
+}
+.link-offre {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  color: var(--c-blue-600); text-decoration: none;
+  &:hover { background: rgba(27,77,140,0.08); }
+}

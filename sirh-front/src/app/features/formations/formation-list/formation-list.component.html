@@ -1,0 +1,69 @@
+<div class="page-band">
+  <div>
+    <h1>Formations</h1>
+    <p>{{ formations.length }} formation(s) au catalogue</p>
+  </div>
+  <a mat-raised-button class="page-band__action" routerLink="/formations/nouveau" *ngIf="isAdmin">
+    <mat-icon>add</mat-icon> Nouvelle formation
+  </a>
+</div>
+
+<div class="search-bar">
+  <mat-icon>search</mat-icon>
+  <input type="text" placeholder="Rechercher une formation..." [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange($event)">
+</div>
+
+<div class="table-wrap">
+  <div class="loading" *ngIf="loading"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <table mat-table [dataSource]="formations" *ngIf="!loading">
+
+    <ng-container matColumnDef="titre">
+      <th mat-header-cell *matHeaderCellDef>Titre</th>
+      <td mat-cell *matCellDef="let f">
+        {{ f.titre }}
+        <span class="ia-badge" *ngIf="f.recommandeeParIA">
+          <mat-icon>auto_awesome</mat-icon> Recommandée IA
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="duree">
+      <th mat-header-cell *matHeaderCellDef>Durée</th>
+      <td mat-cell *matCellDef="let f">{{ f.dureeHeures ? f.dureeHeures + ' h' : '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="lieu">
+      <th mat-header-cell *matHeaderCellDef>Lieu</th>
+      <td mat-cell *matCellDef="let f">{{ f.lieu || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="niveau">
+      <th mat-header-cell *matHeaderCellDef>Niveau</th>
+      <td mat-cell *matCellDef="let f">{{ f.niveau || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="competences">
+      <th mat-header-cell *matHeaderCellDef>Compétences ciblées</th>
+      <td mat-cell *matCellDef="let f">
+        <span class="chip" *ngFor="let c of f.competencesCiblees">{{ c }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let f">
+        <a mat-icon-button [routerLink]="['/formations', f.id, 'modifier']" *ngIf="isAdmin"><mat-icon>edit</mat-icon></a>
+        <button mat-icon-button (click)="supprimer(f)" *ngIf="isAdmin"><mat-icon>delete_outline</mat-icon></button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+  </table>
+
+  <div class="empty-state" *ngIf="!loading && formations.length === 0">
+    <mat-icon>school</mat-icon>
+    <p>Aucune formation trouvée.</p>
+  </div>
+</div>

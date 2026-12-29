@@ -1,0 +1,42 @@
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+:root {
+  --c-blue-900: #0A1F44;
+  --c-blue-800: #103862;
+  --c-blue-600: #1B4D8C;
+  --c-orange-500: #F2790F;
+  --c-orange-600: #D9650A;
+  --c-black-900: #12141A;
+  --c-gray-500: #6B7280;
+  --c-gray-200: #E4E8EF;
+  --c-gray-50: #F7F8FA;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body { font-family: 'Roboto', sans-serif; }
+.page-band {
+  background: linear-gradient(135deg, var(--c-blue-900) 0%, var(--c-blue-600) 100%);
+  color: #fff;
+  border-radius: 14px;
+  padding: 1.75rem 2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  h1 { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.4rem; margin: 0 0 0.3rem; }
+  p { color: rgba(255, 255, 255, 0.75); font-size: 0.88rem; margin: 0; }
+}
+
+.page-band__title { display: flex; align-items: center; gap: 0.75rem; }
+
+.page-band__action {
+  background: var(--c-orange-500) !important;
+  color: #fff !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -1,0 +1,159 @@
+<div class="page-band">
+  <div>
+    <h1>Analyse GPEC</h1>
+    <p>Gestion Prévisionnelle des Emplois et des Compétences — alimentée par l'IA</p>
+  </div>
+</div>
+
+<mat-tab-group animationDuration="200ms">
+
+  <!-- ── ONGLET 1 : Compétences manquantes ─────────────── -->
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon style="margin-right:6px">warning_amber</mat-icon>
+      Compétences manquantes
+    </ng-template>
+
+    <div class="tab-content">
+      <div class="tab-header">
+        <p class="tab-desc">Identifie les écarts entre les compétences de chaque employé et les exigences de son poste actuel.</p>
+        <button mat-raised-button class="btn-analyse" (click)="chargerCompetencesManquantes()" [disabled]="loadingManquantes">
+          <mat-spinner diameter="18" *ngIf="loadingManquantes"></mat-spinner>
+          <mat-icon *ngIf="!loadingManquantes">psychology</mat-icon>
+          <span *ngIf="!loadingManquantes">Lancer l'analyse</span>
+        </button>
+      </div>
+
+      <div class="cards-grid" *ngIf="competencesManquantes.length > 0">
+        <div class="analyse-card" *ngFor="let item of competencesManquantes"
+             [class.analyse-card--ok]="item.competencesManquantes.length === 0"
+             [class.analyse-card--warning]="item.competencesManquantes.length > 0">
+
+          <div class="card-header">
+            <div class="employe-info">
+              <span class="employe-nom">{{ item.employeNom }}</span>
+              <span class="poste-label">{{ item.posteIntitule }}</span>
+            </div>
+            <div class="score-circle" [style.background]="scoreColor(item.scoreCompatibilite)">
+              {{ item.scoreCompatibilite | number:'1.0-0' }}%
+            </div>
+          </div>
+
+          <p class="commentaire">{{ item.commentaire }}</p>
+
+          <div class="competences-lists" *ngIf="item.competencesManquantes.length > 0">
+            <div class="comp-section">
+              <span class="comp-label comp-label--ok">
+                <mat-icon>check</mat-icon> Maîtrisées
+              </span>
+              <div class="comp-chips">
+                <span class="chip chip--ok" *ngFor="let c of item.competencesPresentes">{{ c }}</span>
+                <span class="chip chip--empty" *ngIf="item.competencesPresentes.length === 0">Aucune</span>
+              </div>
+            </div>
+            <div class="comp-section">
+              <span class="comp-label comp-label--missing">
+                <mat-icon>close</mat-icon> Manquantes
+              </span>
+              <div class="comp-chips">
+                <span class="chip chip--missing" *ngFor="let c of item.competencesManquantes">{{ c }}</span>
+              </div>
+            </div>
+            <div class="notification-action" *ngIf="item.competencesManquantes.length > 0">
+            <span class="notif-badge" *ngIf="item.formationNotifieeAt">
+              <mat-icon>check_circle</mat-icon>
+              Notifié le {{ item.formationNotifieeAt | date:'dd/MM/yyyy' }}
+            </span>
+            <button mat-stroked-button class="btn-notifier" *ngIf="!item.formationNotifieeAt"
+                    (click)="notifierFormation(item)">
+              <mat-icon>send</mat-icon> Notifier l'employé
+            </button>
+          </div>
+          </div>
+
+          <div class="all-ok" *ngIf="item.competencesManquantes.length === 0">
+            <mat-icon>verified</mat-icon>
+            <span>Profil complet pour ce poste</span>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="!loadingManquantes && competencesManquantes.length === 0">
+        <mat-icon>analytics</mat-icon>
+        <p>Cliquez sur "Lancer l'analyse" pour détecter les compétences manquantes.</p>
+      </div>
+    </div>
+  </mat-tab>
+
+  <!-- ── ONGLET 2 : Talents cachés ─────────────────────── -->
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon style="margin-right:6px">star</mat-icon>
+      Talents cachés
+    </ng-template>
+
+    <div class="tab-content">
+      <div class="tab-header">
+        <p class="tab-desc">Détecte les employés dont le profil est sous-exploité et qui correspondraient mieux à d'autres postes.</p>
+        <button mat-raised-button class="btn-analyse" (click)="chargerTalentsCaches()" [disabled]="loadingTalents">
+          <mat-spinner diameter="18" *ngIf="loadingTalents"></mat-spinner>
+          <mat-icon *ngIf="!loadingTalents">auto_awesome</mat-icon>
+          <span *ngIf="!loadingTalents">Détecter les talents</span>
+        </button>
+      </div>
+
+      <div class="cards-grid" *ngIf="talentsCaches.length > 0">
+        <div class="talent-card" *ngFor="let talent of talentsCaches">
+
+          <div class="talent-header">
+            <div class="talent-icon"><mat-icon>emoji_events</mat-icon></div>
+            <div>
+              <span class="employe-nom">{{ talent.employeNom }}</span>
+              <span class="ecart-badge">+{{ talent.ecart | number:'1.0-0' }}% de compatibilité</span>
+            </div>
+          </div>
+
+          <div class="talent-postes">
+            <div class="poste-actuel">
+              <span class="poste-tag">Poste actuel</span>
+              <span class="poste-nom">{{ talent.posteActuel || 'Non défini' }}</span>
+              <span class="poste-score">{{ talent.scorePoteActuel | number:'1.0-0' }}%</span>
+            </div>
+            <mat-icon class="arrow-icon">arrow_forward</mat-icon>
+            <div class="poste-suggere">
+              <span class="poste-tag poste-tag--suggested">Poste suggéré</span>
+              <span class="poste-nom">{{ talent.posteSuggere }}</span>
+              <span class="poste-score poste-score--better">{{ talent.scoreMeilleurPoste | number:'1.0-0' }}%</span>
+            </div>
+          </div>
+
+          <p class="commentaire">{{ talent.commentaire }}</p>
+
+          <div class="comp-chips" style="margin-top: 0.5rem">
+            <span class="chip chip--ok" *ngFor="let c of talent.competencesEmploye">{{ c }}</span>
+          </div>
+          <div class="mobilite-action">
+            <ng-container *ngIf="hasProposition(talent.employeId, talent.posteSuggereId) as prop">
+              <span class="statut-badge" [ngClass]="'statut-badge--' + prop.statut.toLowerCase()">
+                {{ prop.statut === 'EN_ATTENTE' ? 'En attente de réponse' : prop.statut === 'ACCEPTEE' ? 'Acceptée' : 'Refusée' }}
+              </span>
+            </ng-container>
+            <button mat-raised-button class="btn-proposer" *ngIf="!hasProposition(talent.employeId, talent.posteSuggereId)"
+                    (click)="proposerMobilite(talent)">
+              <mat-icon>send</mat-icon> Proposer la mobilité
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="!loadingTalents && talentsCaches.length === 0">
+        <mat-icon>star_border</mat-icon>
+        <p>Cliquez sur "Détecter les talents" pour identifier les profils sous-exploités.</p>
+      </div>
+    </div>
+  </mat-tab>
+
+
+
+</mat-tab-group>

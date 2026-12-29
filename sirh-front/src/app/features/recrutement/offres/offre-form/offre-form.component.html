@@ -1,0 +1,79 @@
+<div class="page-band">
+  <div class="page-band__title">
+    <button mat-icon-button routerLink="/offres" class="band-back"><mat-icon>arrow_back</mat-icon></button>
+    <div>
+      <h1>{{ isEdit ? "Modifier l'offre" : 'Nouvelle offre' }}</h1>
+      <p>{{ isEdit ? "Mettez à jour l'offre d'emploi" : "Publiez une nouvelle offre d'emploi" }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="form-card">
+  <div class="loading" *ngIf="loading"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading">
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Titre de l'offre</mat-label>
+      <input matInput formControlName="titre" placeholder="Développeur Full Stack Java/Angular">
+      <mat-error *ngIf="form.get('titre')?.hasError('required')">Le titre est obligatoire</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" rows="4" placeholder="Décrivez le poste, les missions, les avantages..."></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Poste concerné</mat-label>
+      <mat-select formControlName="posteId">
+        <mat-option *ngFor="let p of postes" [value]="p.id">{{ p.intitule }}</mat-option>
+      </mat-select>
+      <mat-error>Le poste est obligatoire</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Recruteur responsable</mat-label>
+      <mat-select formControlName="recruteurId">
+        <mat-option *ngFor="let r of recruteurs" [value]="r.id">{{ r.prenom }} {{ r.nom }}</mat-option>
+      </mat-select>
+      <mat-error>Le recruteur est obligatoire</mat-error>
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Date de publication</mat-label>
+        <input matInput type="date" formControlName="datePublication">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Date d'expiration</mat-label>
+        <input matInput type="date" formControlName="dateExpiration">
+      </mat-form-field>
+    </div>
+    <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Candidats à recruter</mat-label>
+          <input matInput type="number" min="1" formControlName="nombreCandidatsNecessaires">
+          <mat-hint>Nombre de postes à pourvoir</mat-hint>
+          <mat-error>Minimum 1</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-select formControlName="statut">
+            <mat-option value="OUVERTE">Ouverte</mat-option>
+            <mat-option value="CLOTUREE">Clôturée</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    
+
+    <div class="actions">
+      <a mat-button routerLink="/offres">Annuler</a>
+      <button mat-raised-button type="submit" class="submit-btn" [disabled]="saving">
+        <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+        <span *ngIf="!saving">{{ isEdit ? 'Enregistrer' : 'Publier' }}</span>
+      </button>
+    </div>
+
+  </form>
+</div>

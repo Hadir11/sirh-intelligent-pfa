@@ -1,0 +1,60 @@
+<div class="page-band">
+  <div>
+    <h1>Candidatures</h1>
+    <p>{{ candidatures.length }} candidature(s) au total</p>
+  </div>
+  <div class="filtre-tabs">
+    <button [class.actif]="filtreStatut === 'TOUS'" (click)="filtreStatut = 'TOUS'">Toutes</button>
+    <button [class.actif]="filtreStatut === 'EN_ATTENTE'" (click)="filtreStatut = 'EN_ATTENTE'">En attente</button>
+    <button [class.actif]="filtreStatut === 'VALIDEE'" (click)="filtreStatut = 'VALIDEE'">Validées</button>
+    <button [class.actif]="filtreStatut === 'REJETEE'" (click)="filtreStatut = 'REJETEE'">Rejetées</button>
+  </div>
+</div>
+
+<div class="loading-center" *ngIf="loading"><mat-spinner diameter="40"></mat-spinner></div>
+
+<div class="groupes" *ngIf="!loading">
+  <div class="groupe-block" *ngFor="let groupe of groupesParOffre">
+
+    <div class="groupe-header">
+      <mat-icon>work</mat-icon>
+      <h2>{{ groupe.offre }}</h2>
+      <span class="count-badge">{{ groupe.items.length }}</span>
+    </div>
+
+    <div class="candidature-item" *ngFor="let c of groupe.items">
+      <div class="candidat-info">
+        <span class="candidat-nom">{{ c.candidatNomComplet }}</span>
+        <span class="candidat-email">{{ c.candidatEmail }}</span>
+        <span class="matching-ia-badge"
+      *ngIf="c.commentaireIA?.includes('[MATCHING_IA]')">
+  <mat-icon>auto_awesome</mat-icon>
+  Via Matching IA
+</span>
+      </div>
+
+      <div class="score-info" *ngIf="c.scoreMatchingNLP != null">
+        <span class="score-value">{{ c.scoreMatchingNLP | number:'1.0-0' }}%</span>
+        <span class="score-label">Score NLP</span>
+      </div>
+
+      <mat-icon *ngIf="c.surqualifie" class="surqualifie-icon" matTooltip="Profil surqualifié">warning</mat-icon>
+
+      <span class="statut-chip" [ngClass]="'statut-chip--' + c.statut.toLowerCase()">
+        {{ statutLabel(c.statut) }}
+      </span>
+
+      <span class="entretiens-count">{{ c.nombreEntretiens }} entretien(s)</span>
+
+    <a [routerLink]="['/offres', c.offreId]" class="link-offre">
+        <mat-icon>open_in_new</mat-icon>
+      </a>
+    </div>
+
+  </div>
+
+  <div class="empty-state" *ngIf="groupesParOffre.length === 0">
+    <mat-icon>description</mat-icon>
+    <p>Aucune candidature trouvée.</p>
+  </div>
+</div>

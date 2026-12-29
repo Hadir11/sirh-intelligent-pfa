@@ -1,0 +1,72 @@
+<div class="page-band">
+  <div>
+    <h1>Offres d'emploi</h1>
+    <p>{{ offres.length }} offre(s)</p>
+  </div>
+  <a mat-raised-button class="page-band__action" routerLink="/offres/nouveau" *ngIf="isRecruteurOrAdmin">
+    <mat-icon>add</mat-icon> Nouvelle offre
+  </a>
+</div>
+
+<div class="search-bar">
+  <mat-icon>search</mat-icon>
+  <input type="text" placeholder="Rechercher une offre..." [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange($event)">
+</div>
+
+<div class="table-wrap">
+  <div class="loading" *ngIf="loading"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <table mat-table [dataSource]="offres" *ngIf="!loading">
+
+    <ng-container matColumnDef="titre">
+      <th mat-header-cell *matHeaderCellDef>Titre</th>
+      <td mat-cell *matCellDef="let o">
+        <a [routerLink]="['/offres', o.id]" class="link-titre">{{ o.titre }}</a>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="poste">
+      <th mat-header-cell *matHeaderCellDef>Poste</th>
+      <td mat-cell *matCellDef="let o">{{ o.posteIntitule || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="statut">
+      <th mat-header-cell *matHeaderCellDef>Statut</th>
+      <td mat-cell *matCellDef="let o">
+        <span class="statut-badge" [class.statut-badge--ouverte]="o.statut === 'OUVERTE'"
+              [class.statut-badge--cloturee]="o.statut === 'CLOTUREE'">
+          {{ o.statut === 'OUVERTE' ? 'Ouverte' : 'Clôturée' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="datePublication">
+      <th mat-header-cell *matHeaderCellDef>Publiée le</th>
+      <td mat-cell *matCellDef="let o">{{ o.datePublication | date:'dd/MM/yyyy' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="candidatures">
+      <th mat-header-cell *matHeaderCellDef>Candidatures</th>
+      <td mat-cell *matCellDef="let o">
+        <span class="count-badge">{{ o.nombreCandidatures }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let o">
+        <a mat-icon-button [routerLink]="['/offres', o.id]" matTooltip="Voir les candidatures"><mat-icon>visibility</mat-icon></a>
+        <a mat-icon-button [routerLink]="['/offres', o.id, 'modifier']" *ngIf="isRecruteurOrAdmin"><mat-icon>edit</mat-icon></a>
+        <button mat-icon-button (click)="supprimer(o)" *ngIf="isRecruteurOrAdmin"><mat-icon>delete_outline</mat-icon></button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+  </table>
+
+  <div class="empty-state" *ngIf="!loading && offres.length === 0">
+    <mat-icon>work_off</mat-icon>
+    <p>Aucune offre trouvée.</p>
+  </div>
+</div>

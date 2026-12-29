@@ -1,0 +1,59 @@
+:host { display: block; }
+
+.band-back {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.form-card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid var(--c-gray-200);
+  padding: 2rem 2.5rem;
+  max-width: 720px;
+
+  
+}
+
+.section-title {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--c-blue-600);
+  margin: 1.75rem 0 0.75rem;
+
+  &:first-of-type { margin-top: 0; }
+}
+
+.hint { color: var(--c-gray-500); font-size: 0.8rem; margin: -0.25rem 0 0.75rem; }
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  &.row-3 { grid-template-columns: repeat(3, 1fr); }
+
+  @media (max-width: 600px) { grid-template-columns: 1fr; }
+}
+
+.full-width { width: 100%; }
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--c-gray-200);
+}
+
+.submit-btn {
+  background: var(--c-orange-500) !important;
+  color: #fff !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loading { display: flex; justify-content: center; padding: 3rem; }

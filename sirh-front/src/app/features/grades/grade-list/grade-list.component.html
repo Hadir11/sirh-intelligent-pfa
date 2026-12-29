@@ -1,0 +1,81 @@
+<div class="grade-list">
+
+  <div class="page-band">
+    <div>
+      <h1>Grades</h1>
+      <p>{{ grades.length }} grade(s)</p>
+    </div>
+    <a mat-raised-button class="page-band__action" routerLink="/grades/nouveau">
+      <mat-icon>add</mat-icon>
+      Nouveau grade
+    </a>
+  </div>
+
+  <div class="search-bar">
+    <mat-icon>search</mat-icon>
+    <input
+      type="text"
+      placeholder="Rechercher par libellé..."
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="onSearchChange($event)">
+  </div>
+
+  <div class="table-wrap">
+    <div class="loading" *ngIf="loading">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+
+    <table mat-table [dataSource]="grades" *ngIf="!loading">
+
+      <ng-container matColumnDef="libelle">
+        <th mat-header-cell *matHeaderCellDef>Libellé</th>
+        <td mat-cell *matCellDef="let g">{{ g.libelle }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="echelon">
+        <th mat-header-cell *matHeaderCellDef>Échelon</th>
+        <td mat-cell *matCellDef="let g">{{ g.echelon }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="indice">
+        <th mat-header-cell *matHeaderCellDef>Indice</th>
+        <td mat-cell *matCellDef="let g">{{ g.indice ?? '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="salaireBase">
+        <th mat-header-cell *matHeaderCellDef>Salaire de base</th>
+        <td mat-cell *matCellDef="let g">{{ g.salaireBase != null ? (g.salaireBase | number) + ' TND' : '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="nombreEmployes">
+        <th mat-header-cell *matHeaderCellDef>Employés</th>
+        <td mat-cell *matCellDef="let g">
+          <span class="count-badge">{{ g.nombreEmployes }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let g">
+          <a mat-icon-button [routerLink]="['/grades', g.id, 'modifier']" aria-label="Modifier">
+            <mat-icon>edit</mat-icon>
+          </a>
+          <button mat-icon-button (click)="supprimer(g)"
+                  [matTooltip]="g.nombreEmployes > 0 ? 'Impossible : employés rattachés' : ''"
+                  aria-label="Supprimer">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+    </table>
+
+    <div class="empty-state" *ngIf="!loading && grades.length === 0">
+      <mat-icon>military_tech</mat-icon>
+      <p>Aucun grade trouvé.</p>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,79 @@
+<div class="poste-form-page">
+
+  <div class="page-band">
+    <div class="page-band__title">
+      <button mat-icon-button routerLink="/postes" aria-label="Retour" class="band-back">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1>{{ isEdit ? 'Modifier le poste' : 'Nouveau poste' }}</h1>
+        <p>{{ isEdit ? 'Mettez à jour les informations du poste' : 'Créez un nouveau poste' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+
+    <div class="loading" *ngIf="loading">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading">
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Intitulé du poste</mat-label>
+        <input matInput formControlName="intitule" placeholder="Développeur Full Stack">
+        <mat-error *ngIf="form.get('intitule')?.hasError('required')">L'intitulé est obligatoire</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Département</mat-label>
+        <mat-select formControlName="departementId">
+          <mat-option *ngFor="let d of departements" [value]="d.id">{{ d.nom }}</mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('departementId')?.hasError('required')">Le département est obligatoire</mat-error>
+      </mat-form-field>
+
+      
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Niveau</mat-label>
+          <input matInput formControlName="niveau" placeholder="Senior">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Type de contrat</mat-label>
+          <mat-select formControlName="typeContrat">
+            <mat-option *ngFor="let t of typesContrat" [value]="t">{{ t }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Statut</mat-label>
+        <mat-select formControlName="statut">
+          <mat-option value="OUVERT">Ouvert</mat-option>
+          <mat-option value="FERME">Fermé</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Compétences requises</mat-label>
+        <mat-select formControlName="competenceIds" multiple>
+          <mat-option *ngFor="let c of competences" [value]="c.id">{{ c.libelle }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="actions">
+        <a mat-button routerLink="/postes">Annuler</a>
+        <button mat-raised-button type="submit" class="submit-btn" [disabled]="saving">
+          <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+          <span *ngIf="!saving">{{ isEdit ? 'Enregistrer' : 'Créer' }}</span>
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
